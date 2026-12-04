@@ -34,11 +34,13 @@ th{color:#d6ad52}
 .tablewrap{overflow-x:auto}
 .notice{color:#aaa;font-size:13px;line-height:1.6}
 .status{color:#d6ad52;font-weight:bold}
-.hidden{display:none}
+.hidden{display:none!important}
 #message{margin:12px 0;color:#d6ad52;font-size:14px}
 .row-input{min-width:110px;margin:0}
 .row-select{min-width:120px;margin:0}
 .update-btn{white-space:nowrap}
+.search-input{max-width:400px;margin-bottom:15px}
+.secondary-btn{background:#333;color:#fff;margin-bottom:15px}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:600px){
  header{padding:15px;gap:10px}
@@ -76,6 +78,7 @@ footer{text-align:center;color:#777;padding:25px}
     </div>
   </section>
 
+  <!-- ADMIN PANEL -->
   <section class="panel hidden" id="adminPanel">
     <h2>🛡️ ADMIN CONTROL PANEL</h2>
     <p class="notice">
@@ -144,6 +147,48 @@ footer{text-align:center;color:#777;padding:25px}
     </form>
   </section>
 
+  <!-- REGISTERED TRADERS -->
+  <section class="panel hidden" id="tradersPanel">
+    <h2>👥 REGISTERED TRADERS</h2>
+
+    <p class="notice">
+      All registered users are listed below. Use the Trader User ID
+      when assigning a trading account.
+    </p>
+
+    <input
+      type="search"
+      id="traderSearch"
+      class="search-input"
+      placeholder="Search name, email, phone, country or UID..."
+    >
+
+    <button type="button" class="secondary-btn" id="refreshTradersBtn">
+      REFRESH TRADERS
+    </button>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trader Name</th>
+            <th>Email</th>
+            <th>User ID</th>
+            <th>Phone</th>
+            <th>Country</th>
+            <th>Registration Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="tradersTable">
+          <tr><td colspan="7">Loading registered traders...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRADING ACCOUNTS -->
   <section class="panel">
     <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
 
@@ -190,6 +235,7 @@ const supabaseClient = window.supabase.createClient(
 
 let currentUser = null;
 let isAdmin = false;
+let registeredTraders = [];
 
 const message = document.getElementById("message");
 
@@ -215,6 +261,16 @@ function money(value) {
   });
 }
 
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return date.toLocaleString();
+}
+
 async function startDashboard() {
   const { data, error } = await supabaseClient.auth.getSession();
 
@@ -237,16 +293,112 @@ async function startDashboard() {
     isAdmin = true;
 
     document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("tradersPanel").classList.remove("hidden");
+
     document.getElementById("accountsHeading").textContent =
       "ALL TRADING ACCOUNTS";
 
     document.querySelectorAll(".adminColumn").forEach(element => {
       element.classList.remove("hidden");
     });
+
+    await loadTraders();
   }
 
   await loadAccounts();
 }
+
+/* LOAD REGISTERED TRADERS */
+
+async function loadTraders() {
+  if (!isAdmin) return;
+
+  const table = document.getElementById("tradersTable");
+
+  table.innerHTML =
+    '<tr><td colspan="7">Loading registered traders...</td></tr>';
+
+  const { data, error } = await supabaseClient.rpc("admin_list_traders");
+
+  if (error) {
+    table.innerHTML =
+      '<tr><td colspan="7">Could not load registered traders.</td></tr>';
+
+    showMessage("Trader list error: " + error.message, true);
+    return;
+  }
+
+  registeredTraders = data || [];
+
+  renderTraders();
+
+  showMessage(
+    registeredTraders.length +
+    " registered trader(s) loaded successfully."
+  );
+}
+
+/* DISPLAY AND SEARCH TRADERS */
+
+function renderTraders() {
+  const table = document.getElementById("tradersTable");
+
+  const search = document.getElementById("traderSearch")
+    .value.trim().toLowerCase();
+
+  const filtered = registeredTraders.filter(trader => {
+    const searchable = [
+      trader.full_name,
+      trader.email,
+      trader.user_id,
+      trader.phone,
+      trader.country
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search);
+  });
+
+  if (!filtered.length) {
+    table.innerHTML =
+      '<tr><td colspan="7">No registered traders found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = filtered.map(trader => `
+    <tr>
+      <td>${safeText(trader.full_name || "Not provided")}</td>
+      <td>${safeText(trader.email || "Not provided")}</td>
+      <td>${safeText(trader.user_id || "")}</td>
+      <td>${safeText(trader.phone || "Not provided")}</td>
+      <td>${safeText(trader.country || "Not provided")}</td>
+      <td>${safeText(formatDate(trader.created_at))}</td>
+      <td>
+        <button
+          type="button"
+          class="use-trader-btn"
+          data-user-id="${safeText(trader.user_id)}">
+          USE UID
+        </button>
+      </td>
+    </tr>
+  `).join("");
+
+  document.querySelectorAll(".use-trader-btn").forEach(button => {
+    button.addEventListener("click", function() {
+      const uid = this.dataset.userId;
+
+      document.getElementById("traderUid").value = uid;
+
+      document.getElementById("adminPanel").scrollIntoView({
+        behavior: "smooth"
+      });
+
+      showMessage("Trader UID added to Assign Account form.");
+    });
+  });
+}
+
+/* LOAD TRADING ACCOUNTS */
 
 async function loadAccounts() {
   let query = supabaseClient
@@ -344,6 +496,8 @@ async function loadAccounts() {
   );
 }
 
+/* UPDATE ACCOUNT */
+
 async function updateAccount(event) {
   if (!isAdmin) {
     showMessage("Admin permission required.", true);
@@ -400,6 +554,8 @@ async function updateAccount(event) {
   await loadAccounts();
 }
 
+/* ASSIGN ACCOUNT */
+
 document.getElementById("assignForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -443,6 +599,14 @@ document.getElementById("assignForm").addEventListener("submit", async function(
 
   await loadAccounts();
 });
+
+/* TRADER SEARCH AND REFRESH */
+
+document.getElementById("traderSearch").addEventListener("input", renderTraders);
+
+document.getElementById("refreshTradersBtn").addEventListener("click", loadTraders);
+
+/* LOG OUT */
 
 document.getElementById("logoutBtn").addEventListener("click", async function() {
   const btn = document.getElementById("logoutBtn");
