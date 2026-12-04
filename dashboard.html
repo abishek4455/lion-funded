@@ -41,6 +41,11 @@ th{color:#d6ad52}
 .update-btn{white-space:nowrap}
 .search-input{max-width:400px;margin-bottom:15px}
 .secondary-btn{background:#333;color:#fff;margin-bottom:15px}
+.profile-btn{background:#333;color:#fff;margin-right:5px;white-space:nowrap}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.profile-item{background:#0b0b0b;border:1px solid #333;border-radius:7px;padding:14px;overflow-wrap:anywhere}
+.profile-item small{display:block;color:#aaa;margin-bottom:7px}
+.profile-item strong{color:#eee;font-size:14px}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:600px){
  header{padding:15px;gap:10px}
@@ -188,6 +193,69 @@ footer{text-align:center;color:#777;padding:25px}
     </div>
   </section>
 
+  <!-- TRADER PROFILE -->
+  <section class="panel hidden" id="traderProfilePanel">
+    <h2>👤 TRADER PROFILE</h2>
+
+    <div class="profile-grid">
+      <div class="profile-item">
+        <small>Trader Name</small>
+        <strong id="profileName">-</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Email</small>
+        <strong id="profileEmail">-</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Phone</small>
+        <strong id="profilePhone">-</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Country</small>
+        <strong id="profileCountry">-</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>User ID</small>
+        <strong id="profileUid">-</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Registration Date</small>
+        <strong id="profileDate">-</strong>
+      </div>
+    </div>
+
+    <h2 style="margin-top:25px">TRADER'S TRADING ACCOUNTS</h2>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Account Number</th>
+            <th>Size</th>
+            <th>Program</th>
+            <th>Platform</th>
+            <th>Status</th>
+            <th>Initial Balance</th>
+            <th>Current Balance</th>
+          </tr>
+        </thead>
+
+        <tbody id="profileAccounts">
+          <tr><td colspan="7">Select a trader to view accounts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button type="button" id="closeProfileBtn" style="margin-top:18px">
+      CLOSE PROFILE
+    </button>
+  </section>
+
   <!-- TRADING ACCOUNTS -->
   <section class="panel">
     <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
@@ -270,6 +338,8 @@ function formatDate(value) {
 
   return date.toLocaleString();
 }
+
+/* START DASHBOARD */
 
 async function startDashboard() {
   const { data, error } = await supabaseClient.auth.getSession();
@@ -364,7 +434,7 @@ function renderTraders() {
     return;
   }
 
-  table.innerHTML = filtered.map(trader => `
+  table.innerHTML = filtered.map((trader, index) => `
     <tr>
       <td>${safeText(trader.full_name || "Not provided")}</td>
       <td>${safeText(trader.email || "Not provided")}</td>
@@ -373,6 +443,13 @@ function renderTraders() {
       <td>${safeText(trader.country || "Not provided")}</td>
       <td>${safeText(formatDate(trader.created_at))}</td>
       <td>
+        <button
+          type="button"
+          class="profile-btn"
+          data-trader-index="${index}">
+          VIEW PROFILE
+        </button>
+
         <button
           type="button"
           class="use-trader-btn"
@@ -396,7 +473,102 @@ function renderTraders() {
       showMessage("Trader UID added to Assign Account form.");
     });
   });
+
+  document.querySelectorAll(".profile-btn").forEach(button => {
+    button.addEventListener("click", function() {
+      const index = Number(this.dataset.traderIndex);
+      const trader = filtered[index];
+
+      if (trader) {
+        openTraderProfile(trader);
+      }
+    });
+  });
 }
+
+/* OPEN TRADER PROFILE */
+
+async function openTraderProfile(trader) {
+  if (!isAdmin) {
+    showMessage("Admin permission required.", true);
+    return;
+  }
+
+  const panel = document.getElementById("traderProfilePanel");
+
+  document.getElementById("profileName").textContent =
+    trader.full_name || "Not provided";
+
+  document.getElementById("profileEmail").textContent =
+    trader.email || "Not provided";
+
+  document.getElementById("profilePhone").textContent =
+    trader.phone || "Not provided";
+
+  document.getElementById("profileCountry").textContent =
+    trader.country || "Not provided";
+
+  document.getElementById("profileUid").textContent =
+    trader.user_id || "Not available";
+
+  document.getElementById("profileDate").textContent =
+    formatDate(trader.created_at);
+
+  const accountsTable = document.getElementById("profileAccounts");
+
+  accountsTable.innerHTML =
+    '<tr><td colspan="7">Loading trader accounts...</td></tr>';
+
+  panel.classList.remove("hidden");
+
+  panel.scrollIntoView({behavior:"smooth"});
+
+  const { data: accounts, error } = await supabaseClient
+    .from("trading_accounts")
+    .select("account_number,account_size,program,platform,status,initial_balance,current_balance")
+    .eq("user_id", trader.user_id)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    accountsTable.innerHTML =
+      '<tr><td colspan="7">Could not load trader accounts.</td></tr>';
+
+    showMessage("Profile account error: " + error.message, true);
+    return;
+  }
+
+  if (!accounts || accounts.length === 0) {
+    accountsTable.innerHTML =
+      '<tr><td colspan="7">No trading accounts assigned to this trader.</td></tr>';
+
+    showMessage("Trader profile loaded. No accounts assigned yet.");
+    return;
+  }
+
+  accountsTable.innerHTML = accounts.map(account => `
+    <tr>
+      <td>${safeText(account.account_number)}</td>
+      <td>${money(account.account_size)}</td>
+      <td>${safeText(account.program)}</td>
+      <td>${safeText(account.platform)}</td>
+      <td class="status">${safeText(account.status)}</td>
+      <td>${money(account.initial_balance)}</td>
+      <td>${money(account.current_balance)}</td>
+    </tr>
+  `).join("");
+
+  showMessage("Trader profile and accounts loaded successfully.");
+}
+
+/* CLOSE PROFILE */
+
+document.getElementById("closeProfileBtn").addEventListener("click", function() {
+  document.getElementById("traderProfilePanel").classList.add("hidden");
+
+  document.getElementById("tradersPanel").scrollIntoView({
+    behavior:"smooth"
+  });
+});
 
 /* LOAD TRADING ACCOUNTS */
 
