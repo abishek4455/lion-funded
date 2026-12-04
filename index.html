@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LION FUNDED | Trade With Power</title>
 <meta name="description" content="LION FUNDED - Your skill. Your capital. Your future.">
+
 <style>
 :root{--gold:#d9b45c;--gold2:#f5d76e;--dark:#090909;--panel:#151515;--muted:#aaa;--line:#393939}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -46,9 +47,11 @@ section{padding:85px 7%}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .feature p{color:#aaa;font-size:14px;line-height:1.8}
 .cta{background:linear-gradient(120deg,#251c0c,#111);border:1px solid #69552c;text-align:center;border-radius:12px;padding:60px 20px}
-.cta h2{color:var(--gold);font-size:30px;margin-bottom:15px}.cta p{color:#bbb;margin-bottom:25px}
+.cta h2{color:var(--gold);font-size:30px;margin-bottom:15px}
+.cta p{color:#bbb;margin-bottom:25px}
 footer{padding:40px 7%;border-top:1px solid #292929;text-align:center}
-footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2}
+footer .logo{margin-bottom:12px}
+footer p{color:#777;font-size:12px;line-height:2}
 #register,#login{min-height:100vh;padding:90px 20px;display:flex;justify-content:center;align-items:center;background:#080808}
 .register-container,.login-container{width:100%;max-width:480px;padding:38px 30px;border-color:#8c7025;box-shadow:0 10px 35px rgba(212,175,55,.1)}
 .register-container h2,.login-container h2{text-align:center;font-size:28px;margin-bottom:8px}
@@ -62,14 +65,15 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 .register-container a,.login-container a{color:var(--gold2);text-decoration:none}
 .login-options{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
 .login-options label{display:flex;align-items:center;gap:6px;margin:0}
-#account-selection{background:#080808}
+#account-selection,#checkout{background:#080808}
 .account-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;max-width:1100px;margin:auto}
 .account-card{text-align:center;transition:.25s}
-.account-card h3{color:var(--gold)}.account-card p{color:#aaa;margin:14px 0 20px}
+.account-card h3{color:var(--gold)}
+.account-card p{color:#aaa;margin:14px 0 20px}
 .account-card select{margin-bottom:20px}
-#checkout{background:#080808}
 .checkout-container{max-width:620px;margin:auto;text-align:center}
-.checkout-container h2{font-size:30px}.checkout-container>p{color:#aaa;margin-bottom:30px}
+.checkout-container h2{font-size:30px}
+.checkout-container>p{color:#aaa;margin-bottom:30px}
 .checkout-box{text-align:left;border-color:#8c7025}
 .order-summary{margin-top:25px;padding:20px;background:#101010;border:1px solid #393939;border-radius:9px}
 .order-summary h3{color:var(--gold);margin-bottom:10px}
@@ -78,34 +82,56 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 .checkout-box>.btn{display:block;text-align:center;margin-top:22px}
 #dashboard,#admin-dashboard{padding:60px 7%;background:#080808;min-height:100vh}
 .dashboard-header,.admin-header{border-bottom:1px solid #8c7025;padding-bottom:20px}
-.dashboard-header h2,.admin-header h2{letter-spacing:2px}.dashboard-header h2 span,.admin-header h2 span{color:var(--gold)}
+.dashboard-header h2,.admin-header h2{letter-spacing:2px}
+.dashboard-header h2 span,.admin-header h2 span{color:var(--gold)}
 .dashboard-header p,.admin-header p{color:#aaa;font-size:12px;letter-spacing:3px}
-.dashboard-welcome,.admin-welcome{margin:32px 0}.dashboard-welcome h2,.admin-welcome h2{color:var(--gold2)}.dashboard-welcome p,.admin-welcome p{color:#aaa}
+.dashboard-welcome,.admin-welcome{margin:32px 0}
+.dashboard-welcome h2,.admin-welcome h2{color:var(--gold2)}
+.dashboard-welcome p,.admin-welcome p{color:#aaa}
 .dashboard-stats,.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
-.stat-card h3,.admin-card h3{color:#aaa;font-size:14px}.stat-card h2,.admin-card h2{color:var(--gold2);font-size:27px}
+.stat-card h3,.admin-card h3{color:#aaa;font-size:14px}
+.stat-card h2,.admin-card h2{color:var(--gold2);font-size:27px}
 .dashboard-panels,.admin-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px}
 .dashboard-panel h3,.dashboard-history h3{color:var(--gold);margin-bottom:12px}
 .dashboard-panel p{color:#ccc;border-bottom:1px solid #292929;padding:9px 0}
 .dashboard-panel p span{color:#4ade80}
 .dashboard-panel button,.admin-panel button{width:100%;margin-top:15px}
-.dashboard-history{margin-top:22px;text-align:center}.dashboard-history p{color:#888}
-.admin-panel h3{font-size:17px}.admin-panel p{color:#aaa;min-height:40px}
+.dashboard-history{margin-top:22px;text-align:center}
+.dashboard-history p{color:#888}
+.admin-panel h3{font-size:17px}
+.admin-panel p{color:#aaa;min-height:40px}
+.logout-btn{margin-top:20px}
 @media(max-width:700px){
  header{padding:16px 5%;align-items:flex-start;flex-direction:column}
- nav{gap:12px}nav a{font-size:12px}
- .hero{padding:90px 17px}.stats{padding:25px 3%;gap:5px}.stat h2{font-size:22px}.stat p{font-size:10px}
- section{padding:65px 5%}.features{grid-template-columns:1fr}.heading h2{font-size:27px}
+ nav{gap:12px}
+ nav a{font-size:12px}
+ .hero{padding:90px 17px}
+ .stats{padding:25px 3%;gap:5px}
+ .stat h2{font-size:22px}
+ .stat p{font-size:10px}
+ section{padding:65px 5%}
+ .features{grid-template-columns:1fr}
+ .heading h2{font-size:27px}
  #dashboard,#admin-dashboard{padding:45px 5%}
 }
-@media(max-width:430px){.outline{margin:12px 0 0}.login-options{align-items:flex-start;flex-direction:column}.checkout-box,.register-container,.login-container{padding:24px 18px}}
+@media(max-width:430px){
+ .outline{margin:12px 0 0}
+ .login-options{align-items:flex-start;flex-direction:column}
+ .checkout-box,.register-container,.login-container{padding:24px 18px}
+}
 </style>
 </head>
+
 <body>
 <header>
   <div class="logo">🦁 LION FUNDED</div>
   <nav>
-    <a href="#home">Home</a><a href="#plans">Programs</a><a href="#challenge">Challenges</a>
-    <a href="#about">About</a><a href="#login" class="login-link">Login</a>
+    <a href="#home">Home</a>
+    <a href="#plans">Programs</a>
+    <a href="#challenge">Challenges</a>
+    <a href="#about">About</a>
+    <a href="#register">Register</a>
+    <a href="#login" class="login-link">Login</a>
   </nav>
 </header>
 
@@ -155,18 +181,27 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
   </div>
 </section>
 
-<section id="contact"><div class="cta"><h2>READY TO TRADE WITH POWER?</h2><p>Your trading journey starts here.</p><a href="#plans" class="btn">DISCOVER OUR PROGRAMS</a></div></section>
+<section id="contact">
+  <div class="cta"><h2>READY TO TRADE WITH POWER?</h2><p>Your trading journey starts here.</p><a href="#plans" class="btn">DISCOVER OUR PROGRAMS</a></div>
+</section>
 
 <section id="register">
   <div class="register-container">
-    <h2>CREATE YOUR <span>ACCOUNT</span></h2><p>Join LION FUNDED and start your trading journey.</p>
+    <h2>CREATE YOUR <span>ACCOUNT</span></h2>
+    <p>Join LION FUNDED and start your trading journey.</p>
     <form id="register-form">
-      <label for="reg-name">Full Name</label><input id="reg-name" type="text" placeholder="Enter your full name" required>
-      <label for="reg-email">Email Address</label><input id="reg-email" type="email" placeholder="Enter your email" required>
-      <label for="reg-phone">Phone Number</label><input id="reg-phone" type="tel" placeholder="+977 98XXXXXXXX" required>
-      <label for="reg-country">Country</label><input id="reg-country" type="text" placeholder="Enter your country" required>
-      <label for="reg-password">Password</label><input id="reg-password" type="password" minlength="8" placeholder="Create password (minimum 8 characters)" required>
-      <label for="reg-confirm">Confirm Password</label><input id="reg-confirm" type="password" minlength="8" placeholder="Confirm password" required>
+      <label for="reg-name">Full Name</label>
+      <input id="reg-name" type="text" placeholder="Enter your full name" required>
+      <label for="reg-email">Email Address</label>
+      <input id="reg-email" type="email" placeholder="Enter your email" required>
+      <label for="reg-phone">Phone Number</label>
+      <input id="reg-phone" type="tel" placeholder="+977 98XXXXXXXX" required>
+      <label for="reg-country">Country</label>
+      <input id="reg-country" type="text" placeholder="Enter your country" required>
+      <label for="reg-password">Password</label>
+      <input id="reg-password" type="password" minlength="8" placeholder="Minimum 8 characters" required>
+      <label for="reg-confirm">Confirm Password</label>
+      <input id="reg-confirm" type="password" minlength="8" placeholder="Confirm password" required>
       <label class="terms"><input type="checkbox" required> I agree to the Terms &amp; Conditions</label>
       <button class="btn" type="submit" id="register-button">CREATE ACCOUNT</button>
       <p>Already registered? <a href="#login">Login</a></p>
@@ -176,11 +211,17 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 
 <section id="login">
   <div class="login-container">
-    <h2>WELCOME <span>BACK</span></h2><p>Login to your LION FUNDED account.</p>
+    <h2>WELCOME <span>BACK</span></h2>
+    <p>Login to your LION FUNDED account.</p>
     <form id="login-form">
-      <label for="login-email">Email Address</label><input id="login-email" type="email" placeholder="Enter your email" required>
-      <label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter your password" required>
-      <div class="login-options"><label><input type="checkbox"> Remember Me</label><a href="#login" id="forgot-password">Forgot Password?</a></div>
+      <label for="login-email">Email Address</label>
+      <input id="login-email" type="email" placeholder="Enter your email" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" placeholder="Enter your password" required>
+      <div class="login-options">
+        <label><input type="checkbox"> Remember Me</label>
+        <a href="#login" id="forgot-password">Forgot Password?</a>
+      </div>
       <button class="btn" type="submit" id="login-button">LOGIN</button>
       <p>Don't have an account? <a href="#register">Create Account</a></p>
     </form>
@@ -197,10 +238,14 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 </section>
 
 <section id="checkout">
-  <div class="checkout-container"><h2>SECURE <span>CHECKOUT</span></h2><p>Review your trading account order.</p>
+  <div class="checkout-container">
+    <h2>SECURE <span>CHECKOUT</span></h2>
+    <p>Review your trading account order.</p>
     <div class="checkout-box">
-      <label for="checkout-program">Funding Program</label><select id="checkout-program"><option>Instant Funding</option><option>1-Step Challenge</option><option>2-Step Challenge</option></select>
-      <label for="checkout-size">Account Size</label><select id="checkout-size"></select>
+      <label for="checkout-program">Funding Program</label>
+      <select id="checkout-program"><option>Instant Funding</option><option>1-Step Challenge</option><option>2-Step Challenge</option></select>
+      <label for="checkout-size">Account Size</label>
+      <select id="checkout-size"></select>
       <label for="payout-cycle">Payout Cycle (Challenge Accounts)</label>
       <select id="payout-cycle">
         <option value="3">Every 3 Days - 60% Profit Split</option>
@@ -214,10 +259,20 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 </section>
 
 <section id="dashboard">
-  <div class="dashboard-header"><h2>LION <span>FUNDED</span></h2><p>TRADER DASHBOARD PREVIEW</p></div>
-  <div class="dashboard-welcome"><h2>Welcome Back, Trader</h2><p>Monitor your trading performance.</p></div>
+  <div class="dashboard-header">
+    <h2>LION <span>FUNDED</span></h2>
+    <p>TRADER DASHBOARD PREVIEW</p>
+    <button class="btn logout-btn" id="logout-button" type="button">LOG OUT</button>
+  </div>
+  <div class="dashboard-welcome">
+    <h2>Welcome Back, Trader</h2>
+    <p>Monitor your trading performance.</p>
+  </div>
   <div class="dashboard-stats">
-    <div class="stat-card"><h3>Account Balance</h3><h2>$100,000</h2></div><div class="stat-card"><h3>Account Equity</h3><h2>$100,000</h2></div><div class="stat-card"><h3>Total Profit</h3><h2>$0.00</h2></div><div class="stat-card"><h3>Win Rate</h3><h2>0%</h2></div>
+    <div class="stat-card"><h3>Account Balance</h3><h2>$100,000</h2></div>
+    <div class="stat-card"><h3>Account Equity</h3><h2>$100,000</h2></div>
+    <div class="stat-card"><h3>Total Profit</h3><h2>$0.00</h2></div>
+    <div class="stat-card"><h3>Win Rate</h3><h2>0%</h2></div>
   </div>
   <div class="dashboard-panels">
     <div class="dashboard-panel"><h3>ACCOUNT STATUS</h3><p>Status: <span>Preview</span></p><p>Program: Instant Funding</p><p>Maximum Drawdown: 7%</p><p>Daily Drawdown: 4%</p></div>
@@ -229,7 +284,12 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 <section id="admin-dashboard">
   <div class="admin-header"><h2>LION <span>FUNDED</span></h2><p>ADMIN CONTROL PANEL PREVIEW</p></div>
   <div class="admin-welcome"><h2>Welcome, Administrator</h2><p>Manage your prop trading firm.</p></div>
-  <div class="admin-stats"><div class="admin-card"><h3>Total Traders</h3><h2>0</h2></div><div class="admin-card"><h3>Total Accounts</h3><h2>0</h2></div><div class="admin-card"><h3>Total Revenue</h3><h2>$0</h2></div><div class="admin-card"><h3>Pending Payouts</h3><h2>0</h2></div></div>
+  <div class="admin-stats">
+    <div class="admin-card"><h3>Total Traders</h3><h2>0</h2></div>
+    <div class="admin-card"><h3>Total Accounts</h3><h2>0</h2></div>
+    <div class="admin-card"><h3>Total Revenue</h3><h2>$0</h2></div>
+    <div class="admin-card"><h3>Pending Payouts</h3><h2>0</h2></div>
+  </div>
   <div class="admin-sections">
     <div class="admin-panel"><h3>USER MANAGEMENT</h3><p>View and manage registered traders.</p><button class="btn" type="button">MANAGE USERS</button></div>
     <div class="admin-panel"><h3>ACCOUNT MANAGEMENT</h3><p>Manage Instant and Challenge accounts.</p><button class="btn" type="button">MANAGE ACCOUNTS</button></div>
@@ -242,14 +302,17 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 </main>
 
 <footer>
-  <div class="logo">🦁 LION FUNDED</div><p>TRADE WITH POWER. GET REWARDED.</p><p>© 2026 LION FUNDED. All Rights Reserved.</p>
+  <div class="logo">🦁 LION FUNDED</div>
+  <p>TRADE WITH POWER. GET REWARDED.</p>
+  <p>© 2026 LION FUNDED. All Rights Reserved.</p>
   <p>Website prototype. No live funding or trading services are currently offered.</p>
 </footer>
 
-<!-- Load Supabase before the website JavaScript -->
+<!-- SUPABASE LIBRARY -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-// SUPABASE PROJECT CONNECTION
+// SUPABASE CONNECTION
 const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -260,24 +323,37 @@ const prices = {
   "1-Step Challenge":{"5000":34,"10000":59,"15000":89,"25000":129,"50000":219,"100000":349},
   "2-Step Challenge":{"5000":29,"10000":49,"15000":69,"25000":99,"50000":179,"100000":299}
 };
+
 const accountSizes = {
   "Instant Funding":[2500,5000,8000,10000,15000,25000,50000,100000],
   "1-Step Challenge":[5000,10000,15000,25000,50000,100000],
   "2-Step Challenge":[5000,10000,15000,25000,50000,100000]
 };
+
 const programSelect = document.getElementById("checkout-program");
 const sizeSelect = document.getElementById("checkout-size");
 const payoutSelect = document.getElementById("payout-cycle");
 const summary = document.getElementById("order-summary");
 
-function money(n){return "$"+Number(n).toLocaleString("en-US");}
+function money(n){
+  return "$" + Number(n).toLocaleString("en-US");
+}
+
 function refreshSizes(preferred){
   const type = programSelect.value;
   const sizes = accountSizes[type];
-  sizeSelect.innerHTML = sizes.map(n=>`<option value="${n}">${money(n)} Account</option>`).join("");
-  if(preferred && sizes.includes(Number(preferred))) sizeSelect.value = String(preferred);
+
+  sizeSelect.innerHTML = sizes.map(n =>
+    `<option value="${n}">${money(n)} Account</option>`
+  ).join("");
+
+  if(preferred && sizes.includes(Number(preferred))){
+    sizeSelect.value = String(preferred);
+  }
+
   updateCheckout();
 }
+
 function updateCheckout(){
   const type = programSelect.value;
   const amount = sizeSelect.value;
@@ -285,36 +361,48 @@ function updateCheckout(){
   const isInstant = type === "Instant Funding";
   const cycle = payoutSelect.value;
   const split = {"3":"60%","7":"80%","21":"85%"}[cycle];
+
   payoutSelect.disabled = isInstant;
-  summary.innerHTML = `<h3>ORDER SUMMARY</h3>
+
+  summary.innerHTML = `
+    <h3>ORDER SUMMARY</h3>
     <p><span>Account</span><strong>${money(amount)}</strong></p>
     <p><span>Program</span><strong>${type}</strong></p>
     <p><span>Price</span><strong>${money(price)}</strong></p>
-    ${isInstant ? `<p><span>Payout</span><strong>On-Demand</strong></p>` : `<p><span>Payout cycle</span><strong>Every ${cycle} days</strong></p><p><span>Profit split</span><strong>${split}</strong></p>`}
-    <h2>Total: ${money(price)}</h2>`;
+    ${isInstant
+      ? `<p><span>Payout</span><strong>On-Demand</strong></p>`
+      : `<p><span>Payout cycle</span><strong>Every ${cycle} days</strong></p>
+         <p><span>Profit split</span><strong>${split}</strong></p>`
+    }
+    <h2>Total: ${money(price)}</h2>
+  `;
 }
-programSelect.addEventListener("change",()=>refreshSizes());
-sizeSelect.addEventListener("change",updateCheckout);
-payoutSelect.addEventListener("change",updateCheckout);
+
+programSelect.addEventListener("change", () => refreshSizes());
+sizeSelect.addEventListener("change", updateCheckout);
+payoutSelect.addEventListener("change", updateCheckout);
 refreshSizes();
 
-document.querySelectorAll(".select-account").forEach(button=>{
-  button.addEventListener("click",()=>{
+// ACCOUNT SELECTION BUTTONS
+document.querySelectorAll(".select-account").forEach(button => {
+  button.addEventListener("click", () => {
     programSelect.value = button.dataset.program;
     const source = document.getElementById(button.dataset.sizeId);
     refreshSizes(source.value);
     document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
   });
 });
-document.querySelectorAll("[data-program][data-size]").forEach(link=>{
-  link.addEventListener("click",()=>{
+
+// PRICING PLAN BUTTONS
+document.querySelectorAll("[data-program][data-size]").forEach(link => {
+  link.addEventListener("click", () => {
     programSelect.value = link.dataset.program;
     refreshSizes(link.dataset.size);
   });
 });
 
-// REGISTER WITH SUPABASE AUTH
-document.getElementById("register-form").addEventListener("submit",async event=>{
+// REGISTER WITH SUPABASE
+document.getElementById("register-form").addEventListener("submit", async event => {
   event.preventDefault();
 
   const name = document.getElementById("reg-name").value.trim();
@@ -329,6 +417,7 @@ document.getElementById("register-form").addEventListener("submit",async event=>
     alert("Passwords do not match.");
     return;
   }
+
   if(password.length < 8){
     alert("Password must be at least 8 characters.");
     return;
@@ -337,33 +426,40 @@ document.getElementById("register-form").addEventListener("submit",async event=>
   button.disabled = true;
   button.textContent = "CREATING ACCOUNT...";
 
-  const {data,error} = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options:{
-      data:{
-        full_name:name,
-        phone,
-        country
-      },
-      emailRedirectTo: window.location.origin + window.location.pathname
+  try {
+    const {data,error} = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{
+          full_name:name,
+          phone:phone,
+          country:country
+        },
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    button.disabled = false;
+    button.textContent = "CREATE ACCOUNT";
+
+    if(error){
+      alert("Registration error: " + error.message);
+      return;
     }
-  });
 
-  button.disabled = false;
-  button.textContent = "CREATE ACCOUNT";
+    alert("Registration request received. Check your email to confirm your account, then log in.");
+    document.getElementById("login").scrollIntoView({behavior:"smooth"});
 
-  if(error){
+  } catch(error) {
+    button.disabled = false;
+    button.textContent = "CREATE ACCOUNT";
     alert("Registration error: " + error.message);
-    return;
   }
-
-  alert("Registration request received. Check your email to confirm your account, then log in.");
-  document.getElementById("login").scrollIntoView({behavior:"smooth"});
 });
 
-// LOGIN WITH SUPABASE AUTH
-document.getElementById("login-form").addEventListener("submit",async event=>{
+// LOGIN WITH SUPABASE AND OPEN DASHBOARD
+document.getElementById("login-form").addEventListener("submit", async event => {
   event.preventDefault();
 
   const email = document.getElementById("login-email").value.trim();
@@ -373,25 +469,54 @@ document.getElementById("login-form").addEventListener("submit",async event=>{
   button.disabled = true;
   button.textContent = "LOGGING IN...";
 
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  button.disabled = false;
-  button.textContent = "LOGIN";
+    button.disabled = false;
+    button.textContent = "LOGIN";
+
+    if(error){
+      alert("Login error: " + error.message);
+      return;
+    }
+
+    // Update dashboard welcome message
+    document.querySelector(".dashboard-welcome h2").textContent =
+      "Welcome, " + (data.user.email || "Trader");
+
+    // Scroll to trader dashboard after successful login
+    document.getElementById("dashboard").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  } catch(error) {
+    button.disabled = false;
+    button.textContent = "LOGIN";
+    alert("Login error: " + error.message);
+  }
+});
+
+// LOGOUT
+document.getElementById("logout-button").addEventListener("click", async () => {
+  const {error} = await supabaseClient.auth.signOut();
 
   if(error){
-    alert("Login error: " + error.message);
+    alert("Logout error: " + error.message);
     return;
   }
 
-  alert("Login successful. Supabase user ID: " + data.user.id);
+  document.getElementById("login").scrollIntoView({behavior:"smooth"});
+  alert("You have been logged out.");
 });
 
-// PASSWORD RESET EMAIL
-document.getElementById("forgot-password").addEventListener("click",async event=>{
+// FORGOT PASSWORD
+document.getElementById("forgot-password").addEventListener("click", async event => {
   event.preventDefault();
+
   const email = document.getElementById("login-email").value.trim();
 
   if(!email){
@@ -410,5 +535,6 @@ document.getElementById("forgot-password").addEventListener("click",async event=
   }
 });
 </script>
+
 </body>
 </html>
