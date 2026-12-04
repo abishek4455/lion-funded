@@ -174,7 +174,55 @@ html { scroll-behavior: smooth; }
       <a href="#register" class="btn">CONTINUE TO PAYMENT</a>
     </div>
   </div>
-</section>body {
+<script>
+const prices = {
+  instant: {
+    2500: 19, 5000: 39, 8500: 59, 10000: 69,
+    15000: 99, 25000: 169, 50000: 299, 100000: 499
+  },
+  one: {
+    5000: 34, 10000: 59, 15000: 89,
+    25000: 129, 50000: 219, 100000: 349
+  },
+  two: {
+    5000: 29, 10000: 49, 15000: 69,
+    25000: 99, 50000: 179, 100000: 299
+  }
+};
+
+const program = document.getElementById("checkout-program");
+const size = document.getElementById("checkout-size");
+const payout = document.getElementById("payout-cycle");
+
+function updateCheckout() {
+  const type = program.value;
+  const amount = Number(size.value.replace(/[$,]/g, ""));
+
+  let key = "instant";
+  if (type === "1-Step Challenge") key = "one";
+  if (type === "2-Step Challenge") key = "two";
+
+  const price = prices[key][amount];
+  const cycle = payout.value;
+
+  document.querySelector(".order-summary").innerHTML = `
+    <h3>ORDER SUMMARY</h3>
+    <p>Account: <span>$${amount.toLocaleString()}</span></p>
+    <p>Program: <span>${type}</span></p>
+    <p>Price: <span>$${price ?? "Unavailable"}</span></p>
+    ${key !== "instant" ? `<p>Payout: <span>${cycle}</span></p>` : ""}
+    <h2>Total: $${price ?? "Unavailable"}</h2>
+  `;
+}
+
+program.addEventListener("change", updateCheckout);
+size.addEventListener("change", updateCheckout);
+payout.addEventListener("change", updateCheckout);
+
+updateCheckout();
+</script>
+</section>
+ </body> {
   background: #090909;
   color: #fff;
   font-family: Arial, sans-serif;
