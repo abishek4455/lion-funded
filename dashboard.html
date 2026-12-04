@@ -28,7 +28,7 @@ h1{color:#d6ad52;margin-bottom:8px}
 input,select{width:100%;padding:11px;background:#090909;color:white;border:1px solid #444;border-radius:5px;margin-top:7px;margin-bottom:15px}
 label{font-size:13px;color:#ccc}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;min-width:1050px}
+table{width:100%;border-collapse:collapse;min-width:850px}
 th,td{padding:13px;text-align:left;border-bottom:1px solid #333;font-size:13px}
 th{color:#d6ad52}
 .tablewrap{overflow-x:auto}
@@ -46,6 +46,9 @@ th{color:#d6ad52}
 .profile-item{background:#0b0b0b;border:1px solid #333;border-radius:7px;padding:14px;overflow-wrap:anywhere}
 .profile-item small{display:block;color:#aaa;margin-bottom:7px}
 .profile-item strong{color:#eee;font-size:14px}
+.form-button{margin-top:5px}
+.payout-status{font-weight:bold;color:#d6ad52}
+.small-note{font-size:12px;color:#aaa;margin:-7px 0 15px;line-height:1.5}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:600px){
  header{padding:15px;gap:10px}
@@ -65,7 +68,6 @@ footer{text-align:center;color:#777;padding:25px}
 <main>
   <h1>Trader Dashboard</h1>
   <p class="subtitle">Welcome, <span id="userEmail">Loading...</span></p>
-
   <div id="message">Connecting to your account...</div>
 
   <section class="stats">
@@ -86,27 +88,21 @@ footer{text-align:center;color:#777;padding:25px}
   <!-- ADMIN PANEL -->
   <section class="panel hidden" id="adminPanel">
     <h2>🛡️ ADMIN CONTROL PANEL</h2>
-    <p class="notice">
-      Assign an account to a registered trader using their Supabase User UID.
-      Never share your admin credentials.
-    </p>
+    <p class="notice">Assign an account to a registered trader using their Supabase User UID. Never share admin credentials.</p>
 
     <form id="assignForm">
       <div class="formgrid">
-
         <div>
           <label>Trader User UID</label>
-          <input id="traderUid" required placeholder="Paste trader's Supabase UID">
+          <input id="traderUid" required placeholder="Trader Supabase UID">
         </div>
-
         <div>
           <label>Account Number</label>
           <input id="accountNumber" required placeholder="Example: LF-10001">
         </div>
-
         <div>
           <label>Account Size (USD)</label>
-          <select id="accountSize" required>
+          <select id="accountSize">
             <option value="2500">2,500</option>
             <option value="5000">5,000</option>
             <option value="8000">8,000</option>
@@ -117,7 +113,6 @@ footer{text-align:center;color:#777;padding:25px}
             <option value="100000">100,000</option>
           </select>
         </div>
-
         <div>
           <label>Funding Program</label>
           <select id="program">
@@ -126,7 +121,6 @@ footer{text-align:center;color:#777;padding:25px}
             <option>2-Step Challenge</option>
           </select>
         </div>
-
         <div>
           <label>Trading Platform</label>
           <select id="platform">
@@ -135,7 +129,6 @@ footer{text-align:center;color:#777;padding:25px}
             <option>cTrader</option>
           </select>
         </div>
-
         <div>
           <label>Account Status</label>
           <select id="accountStatus">
@@ -145,9 +138,7 @@ footer{text-align:center;color:#777;padding:25px}
             <option>Suspended</option>
           </select>
         </div>
-
       </div>
-
       <button type="submit" id="assignBtn">ASSIGN ACCOUNT</button>
     </form>
   </section>
@@ -155,39 +146,21 @@ footer{text-align:center;color:#777;padding:25px}
   <!-- REGISTERED TRADERS -->
   <section class="panel hidden" id="tradersPanel">
     <h2>👥 REGISTERED TRADERS</h2>
-
-    <p class="notice">
-      All registered users are listed below. Use the Trader User ID
-      when assigning a trading account.
-    </p>
-
-    <input
-      type="search"
-      id="traderSearch"
-      class="search-input"
-      placeholder="Search name, email, phone, country or UID..."
-    >
-
-    <button type="button" class="secondary-btn" id="refreshTradersBtn">
-      REFRESH TRADERS
-    </button>
+    <p class="notice">Registered users and their profile details.</p>
+    <input type="search" id="traderSearch" class="search-input"
+      placeholder="Search name, email, phone, country or UID...">
+    <button type="button" class="secondary-btn" id="refreshTradersBtn">REFRESH TRADERS</button>
 
     <div class="tablewrap">
       <table>
         <thead>
           <tr>
-            <th>Trader Name</th>
-            <th>Email</th>
-            <th>User ID</th>
-            <th>Phone</th>
-            <th>Country</th>
-            <th>Registration Date</th>
-            <th>Action</th>
+            <th>Trader Name</th><th>Email</th><th>User ID</th>
+            <th>Phone</th><th>Country</th><th>Registration Date</th><th>Action</th>
           </tr>
         </thead>
-
         <tbody id="tradersTable">
-          <tr><td colspan="7">Loading registered traders...</td></tr>
+          <tr><td colspan="7">Loading...</td></tr>
         </tbody>
       </table>
     </div>
@@ -196,87 +169,44 @@ footer{text-align:center;color:#777;padding:25px}
   <!-- TRADER PROFILE -->
   <section class="panel hidden" id="traderProfilePanel">
     <h2>👤 TRADER PROFILE</h2>
-
     <div class="profile-grid">
-      <div class="profile-item">
-        <small>Trader Name</small>
-        <strong id="profileName">-</strong>
-      </div>
-
-      <div class="profile-item">
-        <small>Email</small>
-        <strong id="profileEmail">-</strong>
-      </div>
-
-      <div class="profile-item">
-        <small>Phone</small>
-        <strong id="profilePhone">-</strong>
-      </div>
-
-      <div class="profile-item">
-        <small>Country</small>
-        <strong id="profileCountry">-</strong>
-      </div>
-
-      <div class="profile-item">
-        <small>User ID</small>
-        <strong id="profileUid">-</strong>
-      </div>
-
-      <div class="profile-item">
-        <small>Registration Date</small>
-        <strong id="profileDate">-</strong>
-      </div>
+      <div class="profile-item"><small>Trader Name</small><strong id="profileName">-</strong></div>
+      <div class="profile-item"><small>Email</small><strong id="profileEmail">-</strong></div>
+      <div class="profile-item"><small>Phone</small><strong id="profilePhone">-</strong></div>
+      <div class="profile-item"><small>Country</small><strong id="profileCountry">-</strong></div>
+      <div class="profile-item"><small>User ID</small><strong id="profileUid">-</strong></div>
+      <div class="profile-item"><small>Registration Date</small><strong id="profileDate">-</strong></div>
     </div>
 
     <h2 style="margin-top:25px">TRADER'S TRADING ACCOUNTS</h2>
-
     <div class="tablewrap">
       <table>
         <thead>
-          <tr>
-            <th>Account Number</th>
-            <th>Size</th>
-            <th>Program</th>
-            <th>Platform</th>
-            <th>Status</th>
-            <th>Initial Balance</th>
-            <th>Current Balance</th>
-          </tr>
+          <tr><th>Account Number</th><th>Size</th><th>Program</th><th>Platform</th><th>Status</th><th>Initial Balance</th><th>Current Balance</th></tr>
         </thead>
-
         <tbody id="profileAccounts">
-          <tr><td colspan="7">Select a trader to view accounts.</td></tr>
+          <tr><td colspan="7">Select a trader.</td></tr>
         </tbody>
       </table>
     </div>
-
-    <button type="button" id="closeProfileBtn" style="margin-top:18px">
-      CLOSE PROFILE
-    </button>
+    <button type="button" id="closeProfileBtn" style="margin-top:18px">CLOSE PROFILE</button>
   </section>
 
   <!-- TRADING ACCOUNTS -->
   <section class="panel">
     <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
-
     <div class="tablewrap">
       <table>
         <thead>
           <tr>
-            <th>Account Number</th>
-            <th>Size</th>
-            <th>Program</th>
-            <th>Platform</th>
-            <th>Status</th>
-            <th>Initial Balance</th>
+            <th>Account Number</th><th>Size</th><th>Program</th>
+            <th>Platform</th><th>Status</th><th>Initial Balance</th>
             <th>Current Balance</th>
             <th class="adminColumn hidden">Admin Status</th>
             <th class="adminColumn hidden">Admin Balance</th>
             <th class="adminColumn hidden">Action</th>
           </tr>
         </thead>
-
         <tbody id="accountsTable">
           <tr><td colspan="10">Loading accounts...</td></tr>
         </tbody>
@@ -284,9 +214,55 @@ footer{text-align:center;color:#777;padding:25px}
     </div>
   </section>
 
+  <!-- PAYOUT REQUEST -->
+  <section class="panel" id="payoutRequestPanel">
+    <h2>💰 REQUEST A PAYOUT</h2>
+    <p class="notice">Submit a payout request for an account. Requests are subject to manual review and approval.</p>
+
+    <form id="payoutForm">
+      <div class="formgrid">
+        <div>
+          <label>Select Trading Account</label>
+          <select id="payoutAccount" required>
+            <option value="">Loading accounts...</option>
+          </select>
+        </div>
+        <div>
+          <label>Requested Amount (USD)</label>
+          <input id="payoutAmount" type="number" min="1" step="0.01" required placeholder="Enter amount">
+        </div>
+      </div>
+      <p class="small-note">Submitting a request does not guarantee a payout. The admin will review the request manually.</p>
+      <button type="submit" id="payoutSubmitBtn" class="form-button">SUBMIT PAYOUT REQUEST</button>
+    </form>
+  </section>
+
+  <!-- PAYOUT HISTORY / ADMIN MANAGEMENT -->
+  <section class="panel" id="payoutHistoryPanel">
+    <h2 id="payoutHeading">📜 MY PAYOUT REQUESTS</h2>
+    <button type="button" class="secondary-btn" id="refreshPayoutsBtn">REFRESH PAYOUTS</button>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Request Date</th>
+            <th>Account</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Admin Note</th>
+            <th class="payoutAdminColumn hidden">Admin Action</th>
+          </tr>
+        </thead>
+        <tbody id="payoutsTable">
+          <tr><td colspan="6">Loading payout requests...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <p class="notice">
-    LION FUNDED portal. Account figures shown here are database records,
-    not live MT5 trading data. Live trading integration is a separate development step.
+    LION FUNDED portal. Account figures are database records, not live MT5 trading data.
+    Payout requests are manually reviewed and do not transfer money automatically.
   </p>
 </main>
 
@@ -295,15 +271,12 @@ footer{text-align:center;color:#777;padding:25px}
 <script>
 const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let isAdmin = false;
 let registeredTraders = [];
+let currentAccounts = [];
 
 const message = document.getElementById("message");
 
@@ -314,35 +287,25 @@ function showMessage(text, error = false) {
 
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
 }
 
 function money(value) {
   return "$" + Number(value || 0).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits:2, maximumFractionDigits:2
   });
 }
 
 function formatDate(value) {
   if (!value) return "Not available";
-
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
 }
 
 /* START DASHBOARD */
-
 async function startDashboard() {
-  const { data, error } = await supabaseClient.auth.getSession();
+  const {data,error} = await supabaseClient.auth.getSession();
 
   if (error || !data.session) {
     window.location.replace("index.html#login");
@@ -350,202 +313,133 @@ async function startDashboard() {
   }
 
   currentUser = data.session.user;
+  document.getElementById("userEmail").textContent = currentUser.email || "Trader";
 
-  document.getElementById("userEmail").textContent =
-    currentUser.email || "Trader";
-
-  const { data: adminResult, error: adminError } =
+  const {data:adminResult,error:adminError} =
     await supabaseClient.rpc("is_lion_admin");
 
   if (adminError) {
-    showMessage("Admin verification error: " + adminError.message, true);
+    showMessage("Admin verification error: " + adminError.message,true);
   } else if (adminResult === true) {
     isAdmin = true;
-
     document.getElementById("adminPanel").classList.remove("hidden");
     document.getElementById("tradersPanel").classList.remove("hidden");
+    document.getElementById("accountsHeading").textContent = "ALL TRADING ACCOUNTS";
+    document.getElementById("payoutHeading").textContent = "🛡️ ALL PAYOUT REQUESTS";
+    document.getElementById("payoutRequestPanel").classList.add("hidden");
 
-    document.getElementById("accountsHeading").textContent =
-      "ALL TRADING ACCOUNTS";
-
-    document.querySelectorAll(".adminColumn").forEach(element => {
-      element.classList.remove("hidden");
-    });
+    document.querySelectorAll(".adminColumn,.payoutAdminColumn")
+      .forEach(element => element.classList.remove("hidden"));
 
     await loadTraders();
   }
 
   await loadAccounts();
+  await loadPayouts();
 }
 
-/* LOAD REGISTERED TRADERS */
-
+/* REGISTERED TRADERS */
 async function loadTraders() {
   if (!isAdmin) return;
 
   const table = document.getElementById("tradersTable");
+  table.innerHTML = '<tr><td colspan="7">Loading registered traders...</td></tr>';
 
-  table.innerHTML =
-    '<tr><td colspan="7">Loading registered traders...</td></tr>';
-
-  const { data, error } = await supabaseClient.rpc("admin_list_traders");
+  const {data,error} = await supabaseClient.rpc("admin_list_traders");
 
   if (error) {
-    table.innerHTML =
-      '<tr><td colspan="7">Could not load registered traders.</td></tr>';
-
-    showMessage("Trader list error: " + error.message, true);
+    table.innerHTML = '<tr><td colspan="7">Could not load registered traders.</td></tr>';
+    showMessage("Trader list error: " + error.message,true);
     return;
   }
 
   registeredTraders = data || [];
-
   renderTraders();
-
-  showMessage(
-    registeredTraders.length +
-    " registered trader(s) loaded successfully."
-  );
+  showMessage(registeredTraders.length + " registered trader(s) loaded.");
 }
-
-/* DISPLAY AND SEARCH TRADERS */
 
 function renderTraders() {
   const table = document.getElementById("tradersTable");
-
-  const search = document.getElementById("traderSearch")
-    .value.trim().toLowerCase();
+  const search = document.getElementById("traderSearch").value.trim().toLowerCase();
 
   const filtered = registeredTraders.filter(trader => {
     const searchable = [
-      trader.full_name,
-      trader.email,
-      trader.user_id,
-      trader.phone,
-      trader.country
+      trader.full_name,trader.email,trader.user_id,trader.phone,trader.country
     ].join(" ").toLowerCase();
-
     return searchable.includes(search);
   });
 
   if (!filtered.length) {
-    table.innerHTML =
-      '<tr><td colspan="7">No registered traders found.</td></tr>';
+    table.innerHTML = '<tr><td colspan="7">No registered traders found.</td></tr>';
     return;
   }
 
-  table.innerHTML = filtered.map((trader, index) => `
+  table.innerHTML = filtered.map((trader,index) => `
     <tr>
       <td>${safeText(trader.full_name || "Not provided")}</td>
       <td>${safeText(trader.email || "Not provided")}</td>
-      <td>${safeText(trader.user_id || "")}</td>
+      <td>${safeText(trader.user_id)}</td>
       <td>${safeText(trader.phone || "Not provided")}</td>
       <td>${safeText(trader.country || "Not provided")}</td>
       <td>${safeText(formatDate(trader.created_at))}</td>
       <td>
-        <button
-          type="button"
-          class="profile-btn"
-          data-trader-index="${index}">
-          VIEW PROFILE
-        </button>
-
-        <button
-          type="button"
-          class="use-trader-btn"
-          data-user-id="${safeText(trader.user_id)}">
-          USE UID
-        </button>
+        <button type="button" class="profile-btn" data-trader-index="${index}">VIEW PROFILE</button>
+        <button type="button" class="use-trader-btn" data-user-id="${safeText(trader.user_id)}">USE UID</button>
       </td>
     </tr>
   `).join("");
 
   document.querySelectorAll(".use-trader-btn").forEach(button => {
-    button.addEventListener("click", function() {
-      const uid = this.dataset.userId;
-
-      document.getElementById("traderUid").value = uid;
-
-      document.getElementById("adminPanel").scrollIntoView({
-        behavior: "smooth"
-      });
-
+    button.addEventListener("click",function() {
+      document.getElementById("traderUid").value = this.dataset.userId;
+      document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
       showMessage("Trader UID added to Assign Account form.");
     });
   });
 
   document.querySelectorAll(".profile-btn").forEach(button => {
-    button.addEventListener("click", function() {
-      const index = Number(this.dataset.traderIndex);
-      const trader = filtered[index];
-
-      if (trader) {
-        openTraderProfile(trader);
-      }
+    button.addEventListener("click",function() {
+      const trader = filtered[Number(this.dataset.traderIndex)];
+      if (trader) openTraderProfile(trader);
     });
   });
 }
 
-/* OPEN TRADER PROFILE */
-
+/* TRADER PROFILE */
 async function openTraderProfile(trader) {
-  if (!isAdmin) {
-    showMessage("Admin permission required.", true);
-    return;
-  }
+  if (!isAdmin) return;
+
+  document.getElementById("profileName").textContent = trader.full_name || "Not provided";
+  document.getElementById("profileEmail").textContent = trader.email || "Not provided";
+  document.getElementById("profilePhone").textContent = trader.phone || "Not provided";
+  document.getElementById("profileCountry").textContent = trader.country || "Not provided";
+  document.getElementById("profileUid").textContent = trader.user_id || "Not available";
+  document.getElementById("profileDate").textContent = formatDate(trader.created_at);
 
   const panel = document.getElementById("traderProfilePanel");
-
-  document.getElementById("profileName").textContent =
-    trader.full_name || "Not provided";
-
-  document.getElementById("profileEmail").textContent =
-    trader.email || "Not provided";
-
-  document.getElementById("profilePhone").textContent =
-    trader.phone || "Not provided";
-
-  document.getElementById("profileCountry").textContent =
-    trader.country || "Not provided";
-
-  document.getElementById("profileUid").textContent =
-    trader.user_id || "Not available";
-
-  document.getElementById("profileDate").textContent =
-    formatDate(trader.created_at);
-
-  const accountsTable = document.getElementById("profileAccounts");
-
-  accountsTable.innerHTML =
-    '<tr><td colspan="7">Loading trader accounts...</td></tr>';
-
+  const table = document.getElementById("profileAccounts");
+  table.innerHTML = '<tr><td colspan="7">Loading trader accounts...</td></tr>';
   panel.classList.remove("hidden");
-
   panel.scrollIntoView({behavior:"smooth"});
 
-  const { data: accounts, error } = await supabaseClient
+  const {data,error} = await supabaseClient
     .from("trading_accounts")
     .select("account_number,account_size,program,platform,status,initial_balance,current_balance")
-    .eq("user_id", trader.user_id)
-    .order("created_at", {ascending:false});
+    .eq("user_id",trader.user_id)
+    .order("created_at",{ascending:false});
 
   if (error) {
-    accountsTable.innerHTML =
-      '<tr><td colspan="7">Could not load trader accounts.</td></tr>';
-
-    showMessage("Profile account error: " + error.message, true);
+    table.innerHTML = '<tr><td colspan="7">Could not load trader accounts.</td></tr>';
+    showMessage("Profile account error: " + error.message,true);
     return;
   }
 
-  if (!accounts || accounts.length === 0) {
-    accountsTable.innerHTML =
-      '<tr><td colspan="7">No trading accounts assigned to this trader.</td></tr>';
-
-    showMessage("Trader profile loaded. No accounts assigned yet.");
+  if (!data || !data.length) {
+    table.innerHTML = '<tr><td colspan="7">No trading accounts assigned.</td></tr>';
     return;
   }
 
-  accountsTable.innerHTML = accounts.map(account => `
+  table.innerHTML = data.map(account => `
     <tr>
       <td>${safeText(account.account_number)}</td>
       <td>${money(account.account_size)}</td>
@@ -557,88 +451,63 @@ async function openTraderProfile(trader) {
     </tr>
   `).join("");
 
-  showMessage("Trader profile and accounts loaded successfully.");
+  showMessage("Trader profile loaded successfully.");
 }
 
-/* CLOSE PROFILE */
-
-document.getElementById("closeProfileBtn").addEventListener("click", function() {
+document.getElementById("closeProfileBtn").addEventListener("click",() => {
   document.getElementById("traderProfilePanel").classList.add("hidden");
-
-  document.getElementById("tradersPanel").scrollIntoView({
-    behavior:"smooth"
-  });
+  document.getElementById("tradersPanel").scrollIntoView({behavior:"smooth"});
 });
 
-/* LOAD TRADING ACCOUNTS */
-
+/* LOAD ACCOUNTS */
 async function loadAccounts() {
   let query = supabaseClient
     .from("trading_accounts")
     .select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,created_at")
-    .order("created_at", { ascending: false });
+    .order("created_at",{ascending:false});
 
-  if (!isAdmin) {
-    query = query.eq("user_id", currentUser.id);
-  }
+  if (!isAdmin) query = query.eq("user_id",currentUser.id);
 
-  const { data: accounts, error } = await query;
+  const {data,error} = await query;
 
   if (error) {
-    showMessage("Account loading error: " + error.message, true);
-
+    showMessage("Account loading error: " + error.message,true);
     document.getElementById("accountsTable").innerHTML =
       '<tr><td colspan="10">Could not load accounts.</td></tr>';
-
     return;
   }
 
-  const rows = accounts || [];
+  currentAccounts = data || [];
+  document.getElementById("accountCount").textContent = currentAccounts.length;
 
-  document.getElementById("accountCount").textContent = rows.length;
-
-  const total = rows.reduce((sum, account) =>
-    sum + Number(account.current_balance || 0), 0);
+  const total = currentAccounts.reduce((sum,account) =>
+    sum + Number(account.current_balance || 0),0);
 
   document.getElementById("totalBalance").textContent = money(total);
+  document.getElementById("portalStatus").textContent = isAdmin ? "Admin" : "Trader";
 
-  document.getElementById("portalStatus").textContent =
-    isAdmin ? "Admin" : "Trader";
+  updatePayoutAccountOptions();
 
-  if (!rows.length) {
+  if (!currentAccounts.length) {
     document.getElementById("accountsTable").innerHTML =
       '<tr><td colspan="10">No Trading Account Yet</td></tr>';
-
     showMessage("Your portal is ready. No accounts assigned yet.");
     return;
   }
 
-  document.getElementById("accountsTable").innerHTML = rows.map(account => {
-    const status = safeText(account.status);
+  document.getElementById("accountsTable").innerHTML = currentAccounts.map(account => {
     const number = safeText(account.account_number);
-
     const adminControls = isAdmin ? `
       <td>
         <select class="row-select status-input">
-          <option value="Pending" ${account.status === "Pending" ? "selected" : ""}>Pending</option>
-          <option value="Active" ${account.status === "Active" ? "selected" : ""}>Active</option>
-          <option value="Suspended" ${account.status === "Suspended" ? "selected" : ""}>Suspended</option>
-          <option value="Breached" ${account.status === "Breached" ? "selected" : ""}>Breached</option>
+          <option value="Pending" ${account.status==="Pending"?"selected":""}>Pending</option>
+          <option value="Active" ${account.status==="Active"?"selected":""}>Active</option>
+          <option value="Suspended" ${account.status==="Suspended"?"selected":""}>Suspended</option>
+          <option value="Breached" ${account.status==="Breached"?"selected":""}>Breached</option>
         </select>
       </td>
-
-      <td>
-        <input class="row-input balance-input"
-          type="number" min="0" step="0.01"
-          value="${Number(account.current_balance || 0)}">
-      </td>
-
-      <td>
-        <button class="update-btn"
-          data-account-number="${number}">
-          UPDATE
-        </button>
-      </td>
+      <td><input class="row-input balance-input" type="number" min="0" step="0.01" value="${Number(account.current_balance||0)}"></td>
+      <td><button class="update-btn" data-account-number="${number}">UPDATE</button></td>
     ` : "";
 
     return `
@@ -647,7 +516,7 @@ async function loadAccounts() {
         <td>${money(account.account_size)}</td>
         <td>${safeText(account.program)}</td>
         <td>${safeText(account.platform)}</td>
-        <td class="status">${status}</td>
+        <td class="status">${safeText(account.status)}</td>
         <td>${money(account.initial_balance)}</td>
         <td>${money(account.current_balance)}</td>
         ${adminControls}
@@ -656,83 +525,222 @@ async function loadAccounts() {
   }).join("");
 
   if (isAdmin) {
-    document.querySelectorAll(".update-btn").forEach(button => {
-      button.addEventListener("click", updateAccount);
-    });
+    document.querySelectorAll(".update-btn").forEach(button =>
+      button.addEventListener("click",updateAccount));
   }
 
-  showMessage(
-    isAdmin
-      ? "Admin access verified. Accounts loaded."
-      : "Your accounts loaded successfully."
-  );
+  showMessage(isAdmin ? "Admin access verified. Accounts loaded." : "Your accounts loaded successfully.");
 }
 
-/* UPDATE ACCOUNT */
+/* PAYOUT ACCOUNT SELECTOR */
+function updatePayoutAccountOptions() {
+  const select = document.getElementById("payoutAccount");
+  const activeAccounts = currentAccounts.filter(account => account.status === "Active");
 
-async function updateAccount(event) {
-  if (!isAdmin) {
-    showMessage("Admin permission required.", true);
+  if (!activeAccounts.length) {
+    select.innerHTML = '<option value="">No active trading accounts available</option>';
     return;
   }
 
+  select.innerHTML = '<option value="">Select an active account</option>' +
+    activeAccounts.map(account => `
+      <option value="${safeText(account.id)}">
+        ${safeText(account.account_number)} — ${money(account.account_size)}
+      </option>
+    `).join("");
+}
+
+/* SUBMIT PAYOUT REQUEST */
+document.getElementById("payoutForm").addEventListener("submit",async function(event) {
+  event.preventDefault();
+
+  if (!currentUser || isAdmin) return;
+
+  const accountId = document.getElementById("payoutAccount").value;
+  const amount = Number(document.getElementById("payoutAmount").value);
+  const account = currentAccounts.find(item => item.id === accountId && item.status === "Active");
+
+  if (!account) {
+    showMessage("Please select one of your active trading accounts.",true);
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("Enter a valid payout amount.",true);
+    return;
+  }
+
+  const confirmed = confirm("Submit payout request for " + money(amount) + " from " + account.account_number + "?");
+  if (!confirmed) return;
+
+  const button = document.getElementById("payoutSubmitBtn");
+  button.disabled = true;
+  button.textContent = "SUBMITTING...";
+
+  const {error} = await supabaseClient
+    .from("payout_requests")
+    .insert({
+      user_id:currentUser.id,
+      trading_account_id:account.id,
+      requested_amount:amount
+    });
+
+  button.disabled = false;
+  button.textContent = "SUBMIT PAYOUT REQUEST";
+
+  if (error) {
+    showMessage("Payout request failed: " + error.message,true);
+    return;
+  }
+
+  document.getElementById("payoutForm").reset();
+  showMessage("Payout request submitted successfully.");
+  await loadPayouts();
+});
+
+/* LOAD PAYOUT REQUESTS */
+async function loadPayouts() {
+  const table = document.getElementById("payoutsTable");
+  table.innerHTML = '<tr><td colspan="6">Loading payout requests...</td></tr>';
+
+  const {data,error} = await supabaseClient
+    .from("payout_requests")
+    .select("id,user_id,trading_account_id,requested_amount,status,admin_note,created_at")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    table.innerHTML = '<tr><td colspan="6">Could not load payout requests.</td></tr>';
+    showMessage("Payout loading error: " + error.message,true);
+    return;
+  }
+
+  const requests = data || [];
+
+  if (!requests.length) {
+    table.innerHTML = '<tr><td colspan="6">No payout requests yet.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = requests.map(request => {
+    const account = currentAccounts.find(item => item.id === request.trading_account_id);
+    const accountName = account ? account.account_number : (request.trading_account_id || "Not available");
+
+    const adminControls = isAdmin ? `
+      <td>
+        <select class="row-select payout-status-input">
+          <option value="Pending" ${request.status==="Pending"?"selected":""}>Pending</option>
+          <option value="Approved" ${request.status==="Approved"?"selected":""}>Approved</option>
+          <option value="Rejected" ${request.status==="Rejected"?"selected":""}>Rejected</option>
+          <option value="Paid" ${request.status==="Paid"?"selected":""}>Paid</option>
+        </select>
+        <input class="row-input payout-note-input" placeholder="Admin note" value="${safeText(request.admin_note || "")}">
+        <button class="update-payout-btn" data-payout-id="${safeText(request.id)}">SAVE</button>
+      </td>
+    ` : "";
+
+    return `
+      <tr>
+        <td>${safeText(formatDate(request.created_at))}</td>
+        <td>${safeText(accountName)}</td>
+        <td>${money(request.requested_amount)}</td>
+        <td class="payout-status">${safeText(request.status)}</td>
+        <td>${safeText(request.admin_note || "—")}</td>
+        ${adminControls}
+      </tr>
+    `;
+  }).join("");
+
+  if (isAdmin) {
+    document.querySelectorAll(".update-payout-btn").forEach(button =>
+      button.addEventListener("click",updatePayout));
+  }
+}
+
+/* ADMIN UPDATE PAYOUT */
+async function updatePayout(event) {
+  if (!isAdmin) return;
+
   const button = event.currentTarget;
   const row = button.closest("tr");
+  const payoutId = button.dataset.payoutId;
+  const status = row.querySelector(".payout-status-input").value;
+  const note = row.querySelector(".payout-note-input").value.trim();
 
+  if (!confirm("Save payout status as " + status + "?")) return;
+
+  button.disabled = true;
+  button.textContent = "SAVING...";
+
+  const {error} = await supabaseClient
+    .from("payout_requests")
+    .update({
+      status:status,
+      admin_note:note,
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",payoutId);
+
+  button.disabled = false;
+  button.textContent = "SAVE";
+
+  if (error) {
+    showMessage("Payout update failed: " + error.message,true);
+    return;
+  }
+
+  showMessage("Payout request updated successfully.");
+  await loadPayouts();
+}
+
+/* UPDATE ACCOUNT */
+async function updateAccount(event) {
+  if (!isAdmin) return;
+
+  const button = event.currentTarget;
+  const row = button.closest("tr");
   const accountNumber = button.dataset.accountNumber;
   const status = row.querySelector(".status-input").value;
   const balance = Number(row.querySelector(".balance-input").value);
 
   if (!Number.isFinite(balance) || balance < 0) {
-    showMessage("Enter a valid account balance.", true);
+    showMessage("Enter a valid account balance.",true);
     return;
   }
 
-  const confirmed = confirm(
-    "Update " + accountNumber +
-    "?\nNew status: " + status +
-    "\nNew balance: " + money(balance)
-  );
-
-  if (!confirmed) return;
+  if (!confirm("Update " + accountNumber + "?\nStatus: " + status + "\nBalance: " + money(balance))) return;
 
   button.disabled = true;
   button.textContent = "UPDATING...";
 
-  const { data, error } = await supabaseClient.rpc(
-    "admin_update_trading_account",
-    {
-      p_account_number: accountNumber,
-      p_status: status,
-      p_current_balance: balance
-    }
-  );
+  const {data,error} = await supabaseClient.rpc("admin_update_trading_account",{
+    p_account_number:accountNumber,
+    p_status:status,
+    p_current_balance:balance
+  });
 
   button.disabled = false;
   button.textContent = "UPDATE";
 
   if (error) {
-    showMessage("Update failed: " + error.message, true);
+    showMessage("Update failed: " + error.message,true);
     return;
   }
 
   if (!data || data.success !== true) {
-    showMessage("Update could not be confirmed.", true);
+    showMessage("Update could not be confirmed.",true);
     return;
   }
 
   showMessage("Account " + accountNumber + " updated successfully!");
-
   await loadAccounts();
 }
 
 /* ASSIGN ACCOUNT */
-
-document.getElementById("assignForm").addEventListener("submit", async function(event) {
+document.getElementById("assignForm").addEventListener("submit",async function(event) {
   event.preventDefault();
 
   if (!isAdmin) {
-    showMessage("Admin permission required.", true);
+    showMessage("Admin permission required.",true);
     return;
   }
 
@@ -743,60 +751,46 @@ document.getElementById("assignForm").addEventListener("submit", async function(
   const size = Number(document.getElementById("accountSize").value);
 
   const account = {
-    user_id: document.getElementById("traderUid").value.trim(),
-    account_number: document.getElementById("accountNumber").value.trim(),
-    account_size: size,
-    program: document.getElementById("program").value,
-    platform: document.getElementById("platform").value,
-    status: document.getElementById("accountStatus").value,
-    initial_balance: size,
-    current_balance: size
+    user_id:document.getElementById("traderUid").value.trim(),
+    account_number:document.getElementById("accountNumber").value.trim(),
+    account_size:size,
+    program:document.getElementById("program").value,
+    platform:document.getElementById("platform").value,
+    status:document.getElementById("accountStatus").value,
+    initial_balance:size,
+    current_balance:size
   };
 
-  const { error } = await supabaseClient
-    .from("trading_accounts")
-    .insert(account);
+  const {error} = await supabaseClient.from("trading_accounts").insert(account);
 
   btn.disabled = false;
   btn.textContent = "ASSIGN ACCOUNT";
 
   if (error) {
-    showMessage("Assignment failed: " + error.message, true);
+    showMessage("Assignment failed: " + error.message,true);
     return;
   }
 
   showMessage("Account assigned successfully!");
-
   document.getElementById("assignForm").reset();
-
   await loadAccounts();
 });
 
-/* TRADER SEARCH AND REFRESH */
-
-document.getElementById("traderSearch").addEventListener("input", renderTraders);
-
-document.getElementById("refreshTradersBtn").addEventListener("click", loadTraders);
+/* SEARCH / REFRESH */
+document.getElementById("traderSearch").addEventListener("input",renderTraders);
+document.getElementById("refreshTradersBtn").addEventListener("click",loadTraders);
+document.getElementById("refreshPayoutsBtn").addEventListener("click",loadPayouts);
 
 /* LOG OUT */
-
-document.getElementById("logoutBtn").addEventListener("click", async function() {
-  const btn = document.getElementById("logoutBtn");
-
+document.getElementById("logoutBtn").addEventListener("click",async function() {
+  const btn = this;
   btn.textContent = "LOGGING OUT...";
   btn.disabled = true;
 
-  try {
-    const { error } = await supabaseClient.auth.signOut();
+  const {error} = await supabaseClient.auth.signOut();
 
-    if (error) {
-      showMessage("Logout error: " + error.message, true);
-      btn.disabled = false;
-      btn.textContent = "LOG OUT";
-      return;
-    }
-  } catch (error) {
-    showMessage("Logout failed: " + error.message, true);
+  if (error) {
+    showMessage("Logout error: " + error.message,true);
     btn.disabled = false;
     btn.textContent = "LOG OUT";
     return;
