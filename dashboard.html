@@ -6,15 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LION FUNDED | Trader Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#090909;color:#eee}
 header{background:#111;border-bottom:1px solid #b58b35;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
 .logo{color:#d6ad52;font-size:22px;font-weight:bold}
-button{background:#c49a42;color:#111;border:0;padding:11px 17px;border-radius:5px;font-weight:bold;cursor:pointer}
+button{background:#c49a42;color:#111;border:0;padding:10px 14px;border-radius:5px;font-weight:bold;cursor:pointer}
 button:hover{background:#e0bd6e}
+button:disabled{opacity:.5;cursor:not-allowed}
 .logout{background:#333;color:white}
-main{max-width:1150px;margin:35px auto;padding:0 18px}
+main{max-width:1250px;margin:35px auto;padding:0 18px}
 h1{color:#d6ad52;margin-bottom:8px}
 .subtitle{color:#aaa;margin-bottom:25px}
 .panel{background:#141414;border:1px solid #333;border-radius:10px;padding:22px;margin-bottom:22px}
@@ -23,10 +25,10 @@ h1{color:#d6ad52;margin-bottom:8px}
 .stat{background:#171717;border:1px solid #333;border-radius:9px;padding:20px}
 .stat small{color:#aaa}
 .stat h2{color:#d6ad52;margin-top:10px}
-input,select{width:100%;padding:12px;background:#090909;color:white;border:1px solid #444;border-radius:5px;margin-top:7px;margin-bottom:15px}
+input,select{width:100%;padding:11px;background:#090909;color:white;border:1px solid #444;border-radius:5px;margin-top:7px;margin-bottom:15px}
 label{font-size:13px;color:#ccc}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;min-width:720px}
+table{width:100%;border-collapse:collapse;min-width:1050px}
 th,td{padding:13px;text-align:left;border-bottom:1px solid #333;font-size:13px}
 th{color:#d6ad52}
 .tablewrap{overflow-x:auto}
@@ -34,10 +36,18 @@ th{color:#d6ad52}
 .status{color:#d6ad52;font-weight:bold}
 .hidden{display:none}
 #message{margin:12px 0;color:#d6ad52;font-size:14px}
+.row-input{min-width:110px;margin:0}
+.row-select{min-width:120px;margin:0}
+.update-btn{white-space:nowrap}
 footer{text-align:center;color:#777;padding:25px}
-@media(max-width:600px){header{padding:15px;gap:10px}main{margin-top:25px}.panel{padding:16px}}
+@media(max-width:600px){
+ header{padding:15px;gap:10px}
+ main{margin-top:25px}
+ .panel{padding:16px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -68,18 +78,24 @@ footer{text-align:center;color:#777;padding:25px}
 
   <section class="panel hidden" id="adminPanel">
     <h2>🛡️ ADMIN CONTROL PANEL</h2>
-    <p class="notice">Assign a trading account to a registered trader using their Supabase User UID. Never share your admin credentials.</p>
+    <p class="notice">
+      Assign an account to a registered trader using their Supabase User UID.
+      Never share your admin credentials.
+    </p>
 
     <form id="assignForm">
       <div class="formgrid">
+
         <div>
           <label>Trader User UID</label>
           <input id="traderUid" required placeholder="Paste trader's Supabase UID">
         </div>
+
         <div>
           <label>Account Number</label>
           <input id="accountNumber" required placeholder="Example: LF-10001">
         </div>
+
         <div>
           <label>Account Size (USD)</label>
           <select id="accountSize" required>
@@ -93,6 +109,7 @@ footer{text-align:center;color:#777;padding:25px}
             <option value="100000">100,000</option>
           </select>
         </div>
+
         <div>
           <label>Funding Program</label>
           <select id="program">
@@ -101,6 +118,7 @@ footer{text-align:center;color:#777;padding:25px}
             <option>2-Step Challenge</option>
           </select>
         </div>
+
         <div>
           <label>Trading Platform</label>
           <select id="platform">
@@ -109,21 +127,26 @@ footer{text-align:center;color:#777;padding:25px}
             <option>cTrader</option>
           </select>
         </div>
+
         <div>
           <label>Account Status</label>
           <select id="accountStatus">
             <option>Pending</option>
             <option>Active</option>
             <option>Breached</option>
+            <option>Suspended</option>
           </select>
         </div>
+
       </div>
+
       <button type="submit" id="assignBtn">ASSIGN ACCOUNT</button>
     </form>
   </section>
 
   <section class="panel">
     <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
+
     <div class="tablewrap">
       <table>
         <thead>
@@ -135,16 +158,23 @@ footer{text-align:center;color:#777;padding:25px}
             <th>Status</th>
             <th>Initial Balance</th>
             <th>Current Balance</th>
+            <th class="adminColumn hidden">Admin Status</th>
+            <th class="adminColumn hidden">Admin Balance</th>
+            <th class="adminColumn hidden">Action</th>
           </tr>
         </thead>
+
         <tbody id="accountsTable">
-          <tr><td colspan="7">Loading accounts...</td></tr>
+          <tr><td colspan="10">Loading accounts...</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <p class="notice">LION FUNDED portal. Account figures shown here are database records, not live MT5 trading data. Live trading integration is a separate development step.</p>
+  <p class="notice">
+    LION FUNDED portal. Account figures shown here are database records,
+    not live MT5 trading data. Live trading integration is a separate development step.
+  </p>
 </main>
 
 <footer>© 2026 LION FUNDED. All rights reserved.</footer>
@@ -152,7 +182,11 @@ footer{text-align:center;color:#777;padding:25px}
 <script>
 const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let isAdmin = false;
@@ -174,24 +208,41 @@ function safeText(value) {
   })[char]);
 }
 
+function money(value) {
+  return "$" + Number(value || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
 async function startDashboard() {
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error || !data.session) {
-    window.location.href = "index.html#login";
+    window.location.replace("index.html#login");
     return;
   }
 
   currentUser = data.session.user;
-  document.getElementById("userEmail").textContent = currentUser.email || "Trader";
+
+  document.getElementById("userEmail").textContent =
+    currentUser.email || "Trader";
 
   const { data: adminResult, error: adminError } =
     await supabaseClient.rpc("is_lion_admin");
 
-  if (!adminError && adminResult === true) {
+  if (adminError) {
+    showMessage("Admin verification error: " + adminError.message, true);
+  } else if (adminResult === true) {
     isAdmin = true;
+
     document.getElementById("adminPanel").classList.remove("hidden");
-    document.getElementById("accountsHeading").textContent = "ALL TRADING ACCOUNTS";
+    document.getElementById("accountsHeading").textContent =
+      "ALL TRADING ACCOUNTS";
+
+    document.querySelectorAll(".adminColumn").forEach(element => {
+      element.classList.remove("hidden");
+    });
   }
 
   await loadAccounts();
@@ -211,43 +262,142 @@ async function loadAccounts() {
 
   if (error) {
     showMessage("Account loading error: " + error.message, true);
+
     document.getElementById("accountsTable").innerHTML =
-      '<tr><td colspan="7">Could not load accounts.</td></tr>';
+      '<tr><td colspan="10">Could not load accounts.</td></tr>';
+
     return;
   }
 
   const rows = accounts || [];
+
   document.getElementById("accountCount").textContent = rows.length;
 
   const total = rows.reduce((sum, account) =>
     sum + Number(account.current_balance || 0), 0);
 
-  document.getElementById("totalBalance").textContent =
-    "$" + total.toLocaleString("en-US", {minimumFractionDigits:2});
+  document.getElementById("totalBalance").textContent = money(total);
 
   document.getElementById("portalStatus").textContent =
     isAdmin ? "Admin" : "Trader";
 
   if (!rows.length) {
     document.getElementById("accountsTable").innerHTML =
-      '<tr><td colspan="7">No Trading Account Yet</td></tr>';
+      '<tr><td colspan="10">No Trading Account Yet</td></tr>';
+
     showMessage("Your portal is ready. No accounts assigned yet.");
     return;
   }
 
-  document.getElementById("accountsTable").innerHTML = rows.map(account => `
-    <tr>
-      <td>${safeText(account.account_number)}</td>
-      <td>$${Number(account.account_size || 0).toLocaleString()}</td>
-      <td>${safeText(account.program)}</td>
-      <td>${safeText(account.platform)}</td>
-      <td class="status">${safeText(account.status)}</td>
-      <td>$${Number(account.initial_balance || 0).toLocaleString()}</td>
-      <td>$${Number(account.current_balance || 0).toLocaleString()}</td>
-    </tr>
-  `).join("");
+  document.getElementById("accountsTable").innerHTML = rows.map(account => {
+    const status = safeText(account.status);
+    const number = safeText(account.account_number);
 
-  showMessage(isAdmin ? "Admin access verified. Accounts loaded." : "Your accounts loaded successfully.");
+    const adminControls = isAdmin ? `
+      <td>
+        <select class="row-select status-input">
+          <option value="Pending" ${account.status === "Pending" ? "selected" : ""}>Pending</option>
+          <option value="Active" ${account.status === "Active" ? "selected" : ""}>Active</option>
+          <option value="Suspended" ${account.status === "Suspended" ? "selected" : ""}>Suspended</option>
+          <option value="Breached" ${account.status === "Breached" ? "selected" : ""}>Breached</option>
+        </select>
+      </td>
+
+      <td>
+        <input class="row-input balance-input"
+          type="number" min="0" step="0.01"
+          value="${Number(account.current_balance || 0)}">
+      </td>
+
+      <td>
+        <button class="update-btn"
+          data-account-number="${number}">
+          UPDATE
+        </button>
+      </td>
+    ` : "";
+
+    return `
+      <tr>
+        <td>${number}</td>
+        <td>${money(account.account_size)}</td>
+        <td>${safeText(account.program)}</td>
+        <td>${safeText(account.platform)}</td>
+        <td class="status">${status}</td>
+        <td>${money(account.initial_balance)}</td>
+        <td>${money(account.current_balance)}</td>
+        ${adminControls}
+      </tr>
+    `;
+  }).join("");
+
+  if (isAdmin) {
+    document.querySelectorAll(".update-btn").forEach(button => {
+      button.addEventListener("click", updateAccount);
+    });
+  }
+
+  showMessage(
+    isAdmin
+      ? "Admin access verified. Accounts loaded."
+      : "Your accounts loaded successfully."
+  );
+}
+
+async function updateAccount(event) {
+  if (!isAdmin) {
+    showMessage("Admin permission required.", true);
+    return;
+  }
+
+  const button = event.currentTarget;
+  const row = button.closest("tr");
+
+  const accountNumber = button.dataset.accountNumber;
+  const status = row.querySelector(".status-input").value;
+  const balance = Number(row.querySelector(".balance-input").value);
+
+  if (!Number.isFinite(balance) || balance < 0) {
+    showMessage("Enter a valid account balance.", true);
+    return;
+  }
+
+  const confirmed = confirm(
+    "Update " + accountNumber +
+    "?\nNew status: " + status +
+    "\nNew balance: " + money(balance)
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "UPDATING...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "admin_update_trading_account",
+    {
+      p_account_number: accountNumber,
+      p_status: status,
+      p_current_balance: balance
+    }
+  );
+
+  button.disabled = false;
+  button.textContent = "UPDATE";
+
+  if (error) {
+    showMessage("Update failed: " + error.message, true);
+    return;
+  }
+
+  if (!data || data.success !== true) {
+    showMessage("Update could not be confirmed.", true);
+    return;
+  }
+
+  showMessage("Account " + accountNumber + " updated successfully!");
+
+  await loadAccounts();
 }
 
 document.getElementById("assignForm").addEventListener("submit", async function(event) {
@@ -288,24 +438,39 @@ document.getElementById("assignForm").addEventListener("submit", async function(
   }
 
   showMessage("Account assigned successfully!");
+
   document.getElementById("assignForm").reset();
+
   await loadAccounts();
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async function() {
   const btn = document.getElementById("logoutBtn");
+
   btn.textContent = "LOGGING OUT...";
   btn.disabled = true;
 
   try {
-    await supabaseClient.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      showMessage("Logout error: " + error.message, true);
+      btn.disabled = false;
+      btn.textContent = "LOG OUT";
+      return;
+    }
   } catch (error) {
-    console.error("Logout error:", error);
-  } finally {
-    window.location.replace("index.html#login");
+    showMessage("Logout failed: " + error.message, true);
+    btn.disabled = false;
+    btn.textContent = "LOG OUT";
+    return;
   }
+
+  window.location.replace("index.html#login");
 });
+
 startDashboard();
 </script>
+
 </body>
 </html>
