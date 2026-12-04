@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LION FUNDED | Trade Big</title>
+<title>LION FUNDED | Trade With Power</title>
+<meta name="description" content="LION FUNDED - Your skill. Your capital. Your future.">
 
 <style>
 * {
@@ -13,99 +14,279 @@
   box-sizing: border-box;
 }
 
+html { scroll-behavior: smooth; }
+
 body {
-  background: #080808;
-  color: white;
+  background: #090909;
+  color: #fff;
   font-family: Arial, sans-serif;
+}
+
+:root {
+  --gold: #d9b45c;
+  --dark: #090909;
+  --muted: #aaa;
 }
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 22px 8%;
+  padding: 22px 7%;
   border-bottom: 1px solid #292929;
+  position: sticky;
+  top: 0;
+  background: rgba(9,9,9,.96);
+  z-index: 10;
 }
 
 .logo {
-  color: #e5b83e;
-  font-size: 25px;
-  font-weight: bold;
+  color: var(--gold);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+nav {
+  display: flex;
+  gap: 22px;
+  align-items: center;
 }
 
 nav a {
-  color: white;
+  color: #ddd;
   text-decoration: none;
-  margin-left: 20px;
+  font-size: 13px;
+}
+
+nav a:hover { color: var(--gold); }
+
+.login {
+  border: 1px solid var(--gold);
+  padding: 10px 17px;
+  border-radius: 4px;
 }
 
 .hero {
+  min-height: 590px;
+  padding: 120px 20px 100px;
   text-align: center;
-  padding: 110px 20px;
+  background:
+    radial-gradient(ellipse at center, #29200d 0%, #111 45%, #090909 75%);
+}
+
+.tag {
+  color: var(--gold);
+  letter-spacing: 4px;
+  font-size: 11px;
+  margin-bottom: 25px;
 }
 
 .hero h1 {
-  font-size: 55px;
-  margin-bottom: 20px;
+  font-size: clamp(40px, 8vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -2px;
 }
 
-.hero span {
-  color: #e5b83e;
-}
+.hero h1 span { color: var(--gold); }
 
 .hero p {
   color: #aaa;
-  font-size: 18px;
-  margin-bottom: 35px;
+  margin: 25px auto 35px;
+  max-width: 550px;
+  line-height: 1.8;
 }
 
 .btn {
-  background: #e5b83e;
-  color: black;
-  padding: 15px 30px;
-  border-radius: 6px;
+  display: inline-block;
+  background: var(--gold);
+  color: #080808;
+  padding: 16px 27px;
   text-decoration: none;
   font-weight: bold;
+  border-radius: 4px;
+  transition: .3s;
+}
+
+.btn:hover {
+  background: #f1d58d;
+  transform: translateY(-3px);
+}
+
+.outline {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  margin-left: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  padding: 35px 7%;
+  border-top: 1px solid #282828;
+  border-bottom: 1px solid #282828;
+}
+
+.stat { text-align: center; }
+
+.stat h2 {
+  color: var(--gold);
+  font-size: 29px;
+}
+
+.stat p {
+  color: #999;
+  font-size: 12px;
+  margin-top: 8px;
 }
 
 section {
-  padding: 60px 8%;
-  text-align: center;
+  padding: 85px 7%;
 }
 
-h2 {
-  color: #e5b83e;
-  margin-bottom: 30px;
+.heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.heading h2 {
+  font-size: 34px;
+  margin-bottom: 14px;
+}
+
+.heading h2 span { color: var(--gold); }
+
+.heading p {
+  color: var(--muted);
+  line-height: 1.7;
 }
 
 .plans {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 22px;
+  max-width: 950px;
+  margin: auto;
 }
 
 .card {
-  background: #151515;
-  border: 1px solid #444;
-  padding: 30px;
-  border-radius: 12px;
+  background: linear-gradient(145deg,#1b1b1b,#101010);
+  border: 1px solid #514326;
+  border-radius: 10px;
+  padding: 32px;
+  transition: .3s;
+}
+
+.card:hover {
+  border-color: var(--gold);
+  transform: translateY(-5px);
 }
 
 .card h3 {
-  color: #e5b83e;
+  color: var(--gold);
+  font-size: 21px;
   margin-bottom: 15px;
 }
 
-.card p {
-  color: #ccc;
-  margin: 12px 0;
+.card .description {
+  color: #aaa;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.card ul { list-style: none; }
+
+.card li {
+  color: #ddd;
+  padding: 12px 0;
+  border-bottom: 1px solid #292929;
+  font-size: 14px;
+}
+
+.card li::before {
+  content: "✓ ";
+  color: var(--gold);
+  font-weight: bold;
+}
+
+.card .btn {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 20px;
+}
+
+.feature {
+  background: #141414;
+  border: 1px solid #292929;
+  padding: 28px;
+  border-radius: 8px;
+}
+
+.feature h3 {
+  color: var(--gold);
+  margin-bottom: 13px;
+}
+
+.feature p {
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.cta {
+  background: linear-gradient(120deg,#251c0c,#111);
+  border: 1px solid #69552c;
+  text-align: center;
+  border-radius: 12px;
+  padding: 65px 20px;
+}
+
+.cta h2 {
+  color: var(--gold);
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.cta p {
+  color: #bbb;
+  margin-bottom: 28px;
 }
 
 footer {
+  padding: 40px 7%;
+  border-top: 1px solid #292929;
   text-align: center;
-  padding: 30px;
-  color: #888;
-  border-top: 1px solid #333;
+}
+
+footer .logo { margin-bottom: 15px; }
+
+footer p {
+  color: #777;
+  font-size: 12px;
+  line-height: 2;
+}
+
+@media(max-width:700px) {
+  header { padding: 18px 5%; }
+  .logo { font-size: 18px; }
+  nav { gap: 10px; }
+  nav a { font-size: 11px; }
+  .login { padding: 8px; }
+  .hero { padding: 95px 17px; }
+  .stats { padding: 25px 3%; gap: 5px; }
+  .stat h2 { font-size: 22px; }
+  .stat p { font-size: 10px; }
+  section { padding: 65px 5%; }
+  .plans, .features { grid-template-columns: 1fr; }
+  .heading h2 { font-size: 27px; }
 }
 </style>
 </head>
@@ -116,50 +297,119 @@ footer {
   <div class="logo">🦁 LION FUNDED</div>
   <nav>
     <a href="#home">Home</a>
-    <a href="#plans">Plans</a>
+    <a href="#plans">Programs</a>
     <a href="#about">About</a>
+    <a href="#login" class="login">Login</a>
   </nav>
 </header>
 
+<main>
+
 <div class="hero" id="home">
-  <h1>TRADE BIG.<br><span>EARN BIGGER.</span></h1>
-  <p>Your Trading Journey Starts With LION FUNDED.</p>
-  <a href="#plans" class="btn">EXPLORE ACCOUNTS</a>
+  <div class="tag">THE NEXT GENERATION OF PROP TRADING</div>
+
+  <h1>TRADE WITH <span>POWER.</span><br>
+  GET REWARDED.</h1>
+
+  <p>
+    Your skill. Your capital. Your future.
+    Discover a new way to approach your trading journey
+    with LION FUNDED.
+  </p>
+
+  <a href="#plans" class="btn">EXPLORE ACCOUNTS →</a>
+  <a href="#about" class="btn outline">LEARN MORE</a>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <h2>85%</h2>
+    <p>Profit Split Target</p>
+  </div>
+  <div class="stat">
+    <h2>7 DAYS</h2>
+    <p>Planned Payout Cycle</p>
+  </div>
+  <div class="stat">
+    <h2>24/7</h2>
+    <p>Online Platform Goal</p>
+  </div>
 </div>
 
 <section id="plans">
-  <h2>OUR FUNDING PROGRAMS</h2>
+  <div class="heading">
+    <h2>CHOOSE YOUR <span>PROGRAM</span></h2>
+    <p>Find a trading program that matches your goals.</p>
+  </div>
 
   <div class="plans">
 
     <div class="card">
       <h3>INSTANT FUNDING</h3>
-      <p>Start Trading Instantly</p>
-      <p>7% Static Max Loss</p>
-      <p>85% Profit Split</p>
-      <p>Weekly Payouts</p>
+      <p class="description">Start with an instant funding program.</p>
+      <ul>
+        <li>85% Profit Split Target</li>
+        <li>7% Static Maximum Loss</li>
+        <li>Weekly Payout Target</li>
+        <li>No Consistency Rule</li>
+        <li>No Profit Cap Target</li>
+      </ul>
+      <a href="#contact" class="btn">EXPLORE INSTANT</a>
     </div>
 
     <div class="card">
-      <h3>CHALLENGE ACCOUNT</h3>
-      <p>Prove Your Trading Skills</p>
-      <p>Multiple Account Options</p>
-      <p>85% Profit Split</p>
-      <p>Weekly Payouts</p>
+      <h3>CHALLENGE PROGRAM</h3>
+      <p class="description">Demonstrate your trading skills.</p>
+      <ul>
+        <li>Structured Evaluation</li>
+        <li>Multiple Account Sizes</li>
+        <li>85% Profit Split Target</li>
+        <li>Clear Trading Rules</li>
+        <li>Performance Based Program</li>
+      </ul>
+      <a href="#contact" class="btn">EXPLORE CHALLENGE</a>
     </div>
 
   </div>
 </section>
 
 <section id="about">
-  <h2>WHY LION FUNDED?</h2>
-  <p>Transparent Rules. Trader Focused. Built For Growth.</p>
-  <p>More opportunities. More freedom.</p>
+  <div class="heading">
+    <h2>WHY <span>LION FUNDED?</span></h2>
+    <p>A brand built around discipline, transparency and trading ambition.</p>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <h3>01. TRANSPARENCY</h3>
+      <p>Clear program information and understandable trading rules.</p>
+    </div>
+    <div class="feature">
+      <h3>02. TRADER FIRST</h3>
+      <p>A platform concept designed around trader experience.</p>
+    </div>
+    <div class="feature">
+      <h3>03. PERFORMANCE</h3>
+      <p>Focus on discipline, risk management and consistency.</p>
+    </div>
+  </div>
 </section>
 
-<footer>
-  © 2026 LION FUNDED. All Rights Reserved.
-  <p>Website prototype — funding services are not yet active.</p>
+<section id="contact">
+  <div class="cta">
+    <h2>READY TO TRADE WITH POWER?</h2>
+    <p>Your trading journey starts here.</p>
+    <a href="#plans" class="btn">DISCOVER OUR PROGRAMS</a>
+  </div>
+</section>
+
+</main>
+
+<footer id="login">
+  <div class="logo">🦁 LION FUNDED</div>
+  <p>TRADE WITH POWER. GET REWARDED.</p>
+  <p>© 2026 LION FUNDED. All Rights Reserved.</p>
+  <p>Website prototype. No live funding or trading services are currently offered.</p>
 </footer>
 
 </body>
