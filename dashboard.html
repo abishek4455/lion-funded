@@ -293,10 +293,18 @@ document.getElementById("assignForm").addEventListener("submit", async function(
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async function() {
-  await supabaseClient.auth.signOut();
-  window.location.href = "index.html#login";
-});
+  const btn = document.getElementById("logoutBtn");
+  btn.textContent = "LOGGING OUT...";
+  btn.disabled = true;
 
+  try {
+    await supabaseClient.auth.signOut();
+  } catch (error) {
+    console.error("Logout error:", error);
+  } finally {
+    window.location.replace("index.html#login");
+  }
+});
 startDashboard();
 </script>
 </body>
