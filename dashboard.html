@@ -6,307 +6,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LION FUNDED | Trader Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
-  --bg:#0b0e13;--panel:#141922;--gold:#d9b45c;
-  --text:#f1f3f6;--muted:#8d98a9;--line:#252d3a;
-  --green:#36c98f;
-}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,a{font:inherit}
-.app{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;background:#10151d;border-right:1px solid var(--line);
-  padding:25px 17px;position:fixed;inset:0 auto 0 0;overflow-y:auto
-}
-.logo{color:var(--gold);font-size:21px;font-weight:900;margin:5px 8px 38px}
-.menu-label{color:#667184;font-size:10px;letter-spacing:2px;margin:25px 10px 12px}
-.nav a{
-  display:block;padding:13px 12px;color:#aeb8c7;text-decoration:none;
-  font-size:13px;border-radius:7px;margin:5px 0
-}
-.nav a:hover,.nav a.active{background:#29251a;color:var(--gold)}
-.sidebar-bottom{border-top:1px solid var(--line);margin-top:35px;padding-top:15px}
-.main{margin-left:245px;width:calc(100% - 245px);padding:28px 35px}
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;gap:15px;
-  padding-bottom:22px;border-bottom:1px solid var(--line)
-}
-.topbar h2{font-size:20px}
-.topbar p{color:var(--muted);font-size:12px;margin-top:5px}
-.profile{
-  background:var(--panel);padding:10px 15px;border:1px solid var(--line);
-  border-radius:8px;font-size:12px;color:var(--gold);overflow-wrap:anywhere
-}
-.welcome{margin:30px 0 24px}
-.welcome h1{font-size:25px;margin-bottom:8px}
-.welcome p{color:var(--muted);font-size:13px}
-.section-title{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  margin:28px 0 15px
-}
-.section-title h3{font-size:16px}
-.section-title span{font-size:11px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.card,.panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:10px;padding:20px
-}
-.card p{color:var(--muted);font-size:12px;margin-bottom:13px}
-.card h2{font-size:23px}
-.card small{color:var(--muted);font-size:11px}
-.gold{color:var(--gold)}
-.green{color:var(--green)}
-.account-box{
-  background:linear-gradient(120deg,#1d2026,#171b23);
-  border:1px solid #5d4b29;border-radius:12px;padding:24px;margin-top:18px
-}
-.account-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.account-top h3{color:var(--gold);font-size:16px}
-.status{color:var(--green);background:#123126;padding:6px 11px;border-radius:20px;font-size:11px}
-.empty{text-align:center;padding:35px 15px}
-.empty h2{font-size:19px;margin-bottom:10px}
-.empty p{color:var(--muted);font-size:13px;line-height:1.7}
-.btn{
-  display:inline-block;background:linear-gradient(135deg,#f3d77d,#c39a3d);
-  color:#101010;border:0;padding:12px 19px;border-radius:6px;
-  font-weight:bold;text-decoration:none;cursor:pointer;margin-top:20px
-}
-.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel h3{font-size:15px;margin-bottom:18px}
-.panel p{color:var(--muted);font-size:12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.panel p:last-child{border:0}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:450px}
-th,td{padding:14px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
-th{color:var(--muted);font-weight:normal}
-td{color:#dce1e9}
-.notice{
-  background:#191d24;border:1px solid #343b47;border-radius:8px;
-  color:var(--muted);padding:15px;font-size:12px;line-height:1.7;margin-top:22px
-}
-.logout{
-  background:transparent;color:#e7a3a3;border:1px solid #713d3d;
-  padding:9px 13px;border-radius:6px;cursor:pointer
-}
-@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){
-  .sidebar{width:100%;height:auto;position:relative;padding:15px;border-right:0;border-bottom:1px solid var(--line)}
-  .logo{margin:5px 5px 15px}
-  .nav{display:flex;flex-wrap:wrap;gap:5px}
-  .nav a{padding:9px;font-size:11px}
-  .menu-label,.sidebar-bottom{display:none}
-  .app{display:block}
-  .main{margin:0;width:100%;padding:20px 15px}
-  .topbar{align-items:flex-start}
-  .topbar h2{font-size:17px}
-  .profile{max-width:150px}
-  .cards{grid-template-columns:1fr 1fr;gap:9px}
-  .card{padding:14px}
-  .card h2{font-size:18px}
-  .grid-two{grid-template-columns:1fr}
-  .welcome h1{font-size:22px}
-}
-@media(max-width:380px){.cards{grid-template-columns:1fr}}
+body{font-family:Arial,sans-serif;background:#090909;color:#eee}
+header{background:#111;border-bottom:1px solid #b58b35;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d6ad52;font-size:22px;font-weight:bold}
+button{background:#c49a42;color:#111;border:0;padding:11px 17px;border-radius:5px;font-weight:bold;cursor:pointer}
+button:hover{background:#e0bd6e}
+.logout{background:#333;color:white}
+main{max-width:1150px;margin:35px auto;padding:0 18px}
+h1{color:#d6ad52;margin-bottom:8px}
+.subtitle{color:#aaa;margin-bottom:25px}
+.panel{background:#141414;border:1px solid #333;border-radius:10px;padding:22px;margin-bottom:22px}
+.panel h2{color:#d6ad52;font-size:19px;margin-bottom:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:22px}
+.stat{background:#171717;border:1px solid #333;border-radius:9px;padding:20px}
+.stat small{color:#aaa}
+.stat h2{color:#d6ad52;margin-top:10px}
+input,select{width:100%;padding:12px;background:#090909;color:white;border:1px solid #444;border-radius:5px;margin-top:7px;margin-bottom:15px}
+label{font-size:13px;color:#ccc}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #333;font-size:13px}
+th{color:#d6ad52}
+.tablewrap{overflow-x:auto}
+.notice{color:#aaa;font-size:13px;line-height:1.6}
+.status{color:#d6ad52;font-weight:bold}
+.hidden{display:none}
+#message{margin:12px 0;color:#d6ad52;font-size:14px}
+footer{text-align:center;color:#777;padding:25px}
+@media(max-width:600px){header{padding:15px;gap:10px}main{margin-top:25px}.panel{padding:16px}}
 </style>
 </head>
-
 <body>
-<div class="app">
 
-<aside class="sidebar">
+<header>
   <div class="logo">🦁 LION FUNDED</div>
-  <div class="menu-label">TRADER MENU</div>
-
-  <nav class="nav">
-    <a href="#overview" class="active">▦ Overview</a>
-    <a href="#accounts">▣ My Accounts</a>
-    <a href="#objectives">◈ Trading Objectives</a>
-    <a href="#history">▤ Trading History</a>
-    <a href="#payouts">◇ Payouts</a>
-    <a href="#certificates">♧ Certificates</a>
-    <a href="#profile">⚙ Profile & Settings</a>
-  </nav>
-
-  <div class="sidebar-bottom">
-    <button class="logout" id="logout-button">Log Out</button>
-  </div>
-</aside>
-
-<main class="main">
-
-<header class="topbar">
-  <div>
-    <h2>Trader Portal</h2>
-    <p>Welcome to your trading workspace</p>
-  </div>
-  <div class="profile" id="user-email">Loading profile...</div>
+  <button class="logout" id="logoutBtn">LOG OUT</button>
 </header>
 
-<section id="overview">
-  <div class="welcome">
-    <h1 id="welcome-name">Welcome Back, Trader 👋</h1>
-    <p>Here is your trading account overview.</p>
-  </div>
+<main>
+  <h1>Trader Dashboard</h1>
+  <p class="subtitle">Welcome, <span id="userEmail">Loading...</span></p>
 
-  <div class="section-title">
-    <h3>Performance Overview</h3>
-    <span>ACCOUNT SUMMARY</span>
-  </div>
+  <div id="message">Connecting to your account...</div>
 
-  <div class="cards">
-    <div class="card">
-      <p>Account Balance</p><h2>—</h2><small>No active account</small>
+  <section class="stats">
+    <div class="stat">
+      <small>Trading Accounts</small>
+      <h2 id="accountCount">0</h2>
     </div>
-    <div class="card">
-      <p>Account Equity</p><h2>—</h2><small>Waiting for trading connection</small>
+    <div class="stat">
+      <small>Total Account Balance</small>
+      <h2 id="totalBalance">$0.00</h2>
     </div>
-    <div class="card">
-      <p>Total Profit</p><h2>—</h2><small>No trading data</small>
+    <div class="stat">
+      <small>Account Status</small>
+      <h2 id="portalStatus">Loading</h2>
     </div>
-    <div class="card">
-      <p>Profit Split</p><h2 class="gold">85%</h2><small>Instant Funding program target</small>
+  </section>
+
+  <section class="panel hidden" id="adminPanel">
+    <h2>🛡️ ADMIN CONTROL PANEL</h2>
+    <p class="notice">Assign a trading account to a registered trader using their Supabase User UID. Never share your admin credentials.</p>
+
+    <form id="assignForm">
+      <div class="formgrid">
+        <div>
+          <label>Trader User UID</label>
+          <input id="traderUid" required placeholder="Paste trader's Supabase UID">
+        </div>
+        <div>
+          <label>Account Number</label>
+          <input id="accountNumber" required placeholder="Example: LF-10001">
+        </div>
+        <div>
+          <label>Account Size (USD)</label>
+          <select id="accountSize" required>
+            <option value="2500">2,500</option>
+            <option value="5000">5,000</option>
+            <option value="8000">8,000</option>
+            <option value="10000" selected>10,000</option>
+            <option value="15000">15,000</option>
+            <option value="25000">25,000</option>
+            <option value="50000">50,000</option>
+            <option value="100000">100,000</option>
+          </select>
+        </div>
+        <div>
+          <label>Funding Program</label>
+          <select id="program">
+            <option>Instant Funding</option>
+            <option>1-Step Challenge</option>
+            <option>2-Step Challenge</option>
+          </select>
+        </div>
+        <div>
+          <label>Trading Platform</label>
+          <select id="platform">
+            <option>MT5</option>
+            <option>MT4</option>
+            <option>cTrader</option>
+          </select>
+        </div>
+        <div>
+          <label>Account Status</label>
+          <select id="accountStatus">
+            <option>Pending</option>
+            <option>Active</option>
+            <option>Breached</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" id="assignBtn">ASSIGN ACCOUNT</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Account Number</th>
+            <th>Size</th>
+            <th>Program</th>
+            <th>Platform</th>
+            <th>Status</th>
+            <th>Initial Balance</th>
+            <th>Current Balance</th>
+          </tr>
+        </thead>
+        <tbody id="accountsTable">
+          <tr><td colspan="7">Loading accounts...</td></tr>
+        </tbody>
+      </table>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="accounts">
-  <div class="section-title">
-    <h3>My Trading Accounts</h3><span>ACCOUNT MANAGEMENT</span>
-  </div>
-  <div class="account-box">
-    <div class="account-top">
-      <h3>TRADING ACCOUNT</h3>
-      <span class="status">NO ACTIVE ACCOUNT</span>
-    </div>
-    <div class="empty">
-      <h2>No Trading Account Yet</h2>
-      <p>You have successfully accessed your trader portal.<br>
-      Choose a LION FUNDED program to start your journey.</p>
-      <a href="index.html#plans" class="btn">EXPLORE PROGRAMS</a>
-    </div>
-  </div>
-</section>
-
-<section id="objectives">
-  <div class="section-title">
-    <h3>Trading Objectives</h3><span>RISK MONITORING</span>
-  </div>
-  <div class="grid-two">
-    <div class="panel">
-      <h3>Instant Funding Rules</h3>
-      <p>Daily Drawdown <strong class="gold">4%</strong></p>
-      <p>Maximum Drawdown <strong class="gold">7%</strong></p>
-      <p>Drawdown Type <strong>Static</strong></p>
-      <p>Profit Split <strong>85%</strong></p>
-    </div>
-    <div class="panel">
-      <h3>Account Progress</h3>
-      <p>Trading Days <strong>—</strong></p>
-      <p>Profit Target <strong>Not applicable</strong></p>
-      <p>Current Drawdown <strong>—</strong></p>
-      <p>Account Status <strong class="gold">Awaiting Account</strong></p>
-    </div>
-  </div>
-</section>
-
-<section id="history">
-  <div class="section-title">
-    <h3>Trading History</h3><span>RECENT ACTIVITY</span>
-  </div>
-  <div class="panel table-wrap">
-    <table>
-      <thead>
-        <tr><th>DATE</th><th>INSTRUMENT</th><th>TYPE</th><th>PROFIT / LOSS</th></tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="4" style="text-align:center;color:#8d98a9">No trading records available.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="payouts">
-  <div class="section-title">
-    <h3>Payout Center</h3><span>PAYMENT OVERVIEW</span>
-  </div>
-  <div class="grid-two">
-    <div class="panel"><h3>Total Payouts</h3><h2 class="gold">$0.00</h2><p>No payout records yet.</p></div>
-    <div class="panel"><h3>Available Profit</h3><h2>$0.00</h2><p>Trading account required.</p></div>
-  </div>
-</section>
-
-<section id="certificates">
-  <div class="section-title"><h3>Certificates</h3></div>
-  <div class="panel"><p>No certificates available yet.</p></div>
-</section>
-
-<section id="profile">
-  <div class="section-title"><h3>Profile & Settings</h3></div>
-  <div class="panel">
-    <p>Email: <strong id="profile-email">Loading...</strong></p>
-    <p>Account Type: <strong>Trader</strong></p>
-    <p>Platform: <strong>LION FUNDED</strong></p>
-    <button class="logout" id="logout-button-bottom">Log Out</button>
-  </div>
-</section>
-
-<div class="notice">
-  <strong>LION FUNDED DEVELOPMENT PREVIEW</strong><br>
-  This trader portal is currently a frontend prototype. Trading balances,
-  equity, risk monitoring, account provisioning and payouts require verified
-  backend services and trading platform integration.
-</div>
-
+  <p class="notice">LION FUNDED portal. Account figures shown here are database records, not live MT5 trading data. Live trading integration is a separate development step.</p>
 </main>
-</div>
+
+<footer>© 2026 LION FUNDED. All rights reserved.</footer>
 
 <script>
 const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let currentUser = null;
+let isAdmin = false;
 
-async function loadTrader(){
-  const {data,error} = await supabaseClient.auth.getSession();
+const message = document.getElementById("message");
 
-  if(error || !data.session){
-    window.location.replace("index.html#login");
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.style.color = error ? "#ff7777" : "#d6ad52";
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+async function startDashboard() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    window.location.href = "index.html#login";
     return;
   }
 
-  const user = data.session.user;
-  const name = user.user_metadata?.full_name || "Trader";
-  const email = user.email || "";
+  currentUser = data.session.user;
+  document.getElementById("userEmail").textContent = currentUser.email || "Trader";
 
-  document.getElementById("welcome-name").textContent =
-    "Welcome Back, " + name + " 👋";
+  const { data: adminResult, error: adminError } =
+    await supabaseClient.rpc("is_lion_admin");
 
-  document.getElementById("user-email").textContent = email;
-  document.getElementById("profile-email").textContent = email;
+  if (!adminError && adminResult === true) {
+    isAdmin = true;
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("accountsHeading").textContent = "ALL TRADING ACCOUNTS";
+  }
+
+  await loadAccounts();
 }
 
-async function logout(){
-  const {error} = await supabaseClient.auth.signOut();
+async function loadAccounts() {
+  let query = supabaseClient
+    .from("trading_accounts")
+    .select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,created_at")
+    .order("created_at", { ascending: false });
 
-  if(error){
-    alert("Logout error: " + error.message);
+  if (!isAdmin) {
+    query = query.eq("user_id", currentUser.id);
+  }
+
+  const { data: accounts, error } = await query;
+
+  if (error) {
+    showMessage("Account loading error: " + error.message, true);
+    document.getElementById("accountsTable").innerHTML =
+      '<tr><td colspan="7">Could not load accounts.</td></tr>';
     return;
   }
 
-  window.location.replace("index.html#login");
+  const rows = accounts || [];
+  document.getElementById("accountCount").textContent = rows.length;
+
+  const total = rows.reduce((sum, account) =>
+    sum + Number(account.current_balance || 0), 0);
+
+  document.getElementById("totalBalance").textContent =
+    "$" + total.toLocaleString("en-US", {minimumFractionDigits:2});
+
+  document.getElementById("portalStatus").textContent =
+    isAdmin ? "Admin" : "Trader";
+
+  if (!rows.length) {
+    document.getElementById("accountsTable").innerHTML =
+      '<tr><td colspan="7">No Trading Account Yet</td></tr>';
+    showMessage("Your portal is ready. No accounts assigned yet.");
+    return;
+  }
+
+  document.getElementById("accountsTable").innerHTML = rows.map(account => `
+    <tr>
+      <td>${safeText(account.account_number)}</td>
+      <td>$${Number(account.account_size || 0).toLocaleString()}</td>
+      <td>${safeText(account.program)}</td>
+      <td>${safeText(account.platform)}</td>
+      <td class="status">${safeText(account.status)}</td>
+      <td>$${Number(account.initial_balance || 0).toLocaleString()}</td>
+      <td>$${Number(account.current_balance || 0).toLocaleString()}</td>
+    </tr>
+  `).join("");
+
+  showMessage(isAdmin ? "Admin access verified. Accounts loaded." : "Your accounts loaded successfully.");
 }
 
-document.getElementById("logout-button").addEventListener("click",logout);
-document.getElementById("logout-button-bottom").addEventListener("click",logout);
+document.getElementById("assignForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-loadTrader();
+  if (!isAdmin) {
+    showMessage("Admin permission required.", true);
+    return;
+  }
+
+  const btn = document.getElementById("assignBtn");
+  btn.disabled = true;
+  btn.textContent = "ASSIGNING...";
+
+  const size = Number(document.getElementById("accountSize").value);
+
+  const account = {
+    user_id: document.getElementById("traderUid").value.trim(),
+    account_number: document.getElementById("accountNumber").value.trim(),
+    account_size: size,
+    program: document.getElementById("program").value,
+    platform: document.getElementById("platform").value,
+    status: document.getElementById("accountStatus").value,
+    initial_balance: size,
+    current_balance: size
+  };
+
+  const { error } = await supabaseClient
+    .from("trading_accounts")
+    .insert(account);
+
+  btn.disabled = false;
+  btn.textContent = "ASSIGN ACCOUNT";
+
+  if (error) {
+    showMessage("Assignment failed: " + error.message, true);
+    return;
+  }
+
+  showMessage("Account assigned successfully!");
+  document.getElementById("assignForm").reset();
+  await loadAccounts();
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async function() {
+  await supabaseClient.auth.signOut();
+  window.location.href = "index.html#login";
+});
+
+startDashboard();
 </script>
-
 </body>
 </html>
