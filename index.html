@@ -288,6 +288,106 @@ footer p {
   .plans, .features { grid-template-columns: 1fr; }
   .heading h2 { font-size: 27px; }
 }
+
+/* LION FUNDED - Luxury Pricing Design */
+
+#plans {
+  padding: 90px 20px;
+  background: #080808;
+  color: #ffffff;
+}
+
+#plans .heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+#plans .heading h2 {
+  color: #ffffff;
+  font-size: 34px;
+  letter-spacing: 2px;
+}
+
+#plans .heading span {
+  color: #d4af37;
+}
+
+#plans .heading p {
+  color: #aaaaaa;
+}
+
+#plans .plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+#plans .card {
+  background: linear-gradient(145deg, #181818, #090909);
+  border: 1px solid #8c7025;
+  border-radius: 14px;
+  padding: 30px 22px;
+  text-align: center;
+  transition: 0.3s ease;
+}
+
+#plans .card:hover {
+  transform: translateY(-8px);
+  border-color: #f5d76e;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.18);
+}
+
+#plans .card h3 {
+  color: #d4af37;
+  font-size: 19px;
+}
+
+#plans .card h2 {
+  color: #f5d76e;
+  font-size: 36px;
+  margin: 18px 0;
+}
+
+#plans .card .description {
+  color: #aaaaaa;
+}
+
+#plans .card ul {
+  list-style: none;
+  padding: 0;
+  margin: 25px 0;
+}
+
+#plans .card ul li {
+  color: #dddddd;
+  padding: 10px 0;
+  border-bottom: 1px solid #292929;
+  font-size: 14px;
+}
+
+#plans .card .btn {
+  display: inline-block;
+  background: linear-gradient(135deg, #f5d76e, #b38728);
+  color: #080808;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+#plans .card .btn:hover {
+  background: #ffffff;
+  transform: scale(1.04);
+}
+
+@media (max-width: 600px) {
+  #plans .heading h2 {
+    font-size: 25px;
+  }
+}
 </style>
 </head>
 
