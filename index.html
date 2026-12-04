@@ -120,7 +120,7 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
 
 <div class="stats">
   <div class="stat"><h2>85%</h2><p>Profit Split Target</p></div>
-  <div class="stat"><h2>7 DAYS</h2><p>Planned Payout Cycle</p></div>
+  <div class="stat"><h2>ON-DEMAND</h2><p>Instant Funding Payout</p></div>
   <div class="stat"><h2>24/7</h2><p>Online Platform Goal</p></div>
 </div>
 
@@ -165,10 +165,10 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
       <label for="reg-email">Email Address</label><input id="reg-email" type="email" placeholder="Enter your email" required>
       <label for="reg-phone">Phone Number</label><input id="reg-phone" type="tel" placeholder="+977 98XXXXXXXX" required>
       <label for="reg-country">Country</label><input id="reg-country" type="text" placeholder="Enter your country" required>
-      <label for="reg-password">Password</label><input id="reg-password" type="password" placeholder="Create password" required>
-      <label for="reg-confirm">Confirm Password</label><input id="reg-confirm" type="password" placeholder="Confirm password" required>
+      <label for="reg-password">Password</label><input id="reg-password" type="password" minlength="8" placeholder="Create password (minimum 8 characters)" required>
+      <label for="reg-confirm">Confirm Password</label><input id="reg-confirm" type="password" minlength="8" placeholder="Confirm password" required>
       <label class="terms"><input type="checkbox" required> I agree to the Terms &amp; Conditions</label>
-      <button class="btn" type="submit">CREATE ACCOUNT</button>
+      <button class="btn" type="submit" id="register-button">CREATE ACCOUNT</button>
       <p>Already registered? <a href="#login">Login</a></p>
     </form>
   </div>
@@ -180,8 +180,8 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
     <form id="login-form">
       <label for="login-email">Email Address</label><input id="login-email" type="email" placeholder="Enter your email" required>
       <label for="login-password">Password</label><input id="login-password" type="password" placeholder="Enter your password" required>
-      <div class="login-options"><label><input type="checkbox"> Remember Me</label><a href="#login">Forgot Password?</a></div>
-      <button class="btn" type="submit">LOGIN</button>
+      <div class="login-options"><label><input type="checkbox"> Remember Me</label><a href="#login" id="forgot-password">Forgot Password?</a></div>
+      <button class="btn" type="submit" id="login-button">LOGIN</button>
       <p>Don't have an account? <a href="#register">Create Account</a></p>
     </form>
   </div>
@@ -201,7 +201,12 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
     <div class="checkout-box">
       <label for="checkout-program">Funding Program</label><select id="checkout-program"><option>Instant Funding</option><option>1-Step Challenge</option><option>2-Step Challenge</option></select>
       <label for="checkout-size">Account Size</label><select id="checkout-size"></select>
-      <label for="payout-cycle">Payout Cycle (Challenge Accounts)</label><select id="payout-cycle"><option value="3">Every 3 Days - 60% Profit Split</option><option value=On-Demand Payout 7 Days - 80% Profit Split</option><option value="21">Every 21 Days - 85% Profit Split</option></select>
+      <label for="payout-cycle">Payout Cycle (Challenge Accounts)</label>
+      <select id="payout-cycle">
+        <option value="3">Every 3 Days - 60% Profit Split</option>
+        <option value="7">Every 7 Days - 80% Profit Split</option>
+        <option value="21">Every 21 Days - 85% Profit Split</option>
+      </select>
       <div class="order-summary" id="order-summary"><h3>ORDER SUMMARY</h3><p>Choose an account above.</p></div>
       <a href="#register" class="btn">CONTINUE TO REGISTER</a>
     </div>
@@ -241,43 +246,51 @@ footer .logo{margin-bottom:12px}footer p{color:#777;font-size:12px;line-height:2
   <p>Website prototype. No live funding or trading services are currently offered.</p>
 </footer>
 
+<!-- Load Supabase before the website JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const prices={
+// SUPABASE PROJECT CONNECTION
+const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ACCOUNT PRICES
+const prices = {
   "Instant Funding":{"2500":19,"5000":49,"8000":69,"10000":89,"15000":109,"25000":149,"50000":299,"100000":499},
   "1-Step Challenge":{"5000":34,"10000":59,"15000":89,"25000":129,"50000":219,"100000":349},
   "2-Step Challenge":{"5000":29,"10000":49,"15000":69,"25000":99,"50000":179,"100000":299}
 };
-const accountSizes={
+const accountSizes = {
   "Instant Funding":[2500,5000,8000,10000,15000,25000,50000,100000],
   "1-Step Challenge":[5000,10000,15000,25000,50000,100000],
   "2-Step Challenge":[5000,10000,15000,25000,50000,100000]
 };
-const programSelect=document.getElementById("checkout-program");
-const sizeSelect=document.getElementById("checkout-size");
-const payoutSelect=document.getElementById("payout-cycle");
-const summary=document.getElementById("order-summary");
+const programSelect = document.getElementById("checkout-program");
+const sizeSelect = document.getElementById("checkout-size");
+const payoutSelect = document.getElementById("payout-cycle");
+const summary = document.getElementById("order-summary");
 
-function money(n){return "$"+Number(n).toLocaleString("en-US")}
+function money(n){return "$"+Number(n).toLocaleString("en-US");}
 function refreshSizes(preferred){
-  const type=programSelect.value;
-  const sizes=accountSizes[type];
-  sizeSelect.innerHTML=sizes.map(n=>`<option value="${n}">${money(n)} Account</option>`).join("");
-  if(preferred && sizes.includes(Number(preferred))) sizeSelect.value=String(preferred);
+  const type = programSelect.value;
+  const sizes = accountSizes[type];
+  sizeSelect.innerHTML = sizes.map(n=>`<option value="${n}">${money(n)} Account</option>`).join("");
+  if(preferred && sizes.includes(Number(preferred))) sizeSelect.value = String(preferred);
   updateCheckout();
 }
 function updateCheckout(){
-  const type=programSelect.value;
-  const amount=sizeSelect.value;
-  const price=prices[type][amount];
-  const isInstant=type==="Instant Funding";
-  const cycle=payoutSelect.value;
-  const split={"3":"60%","7":"80%","21":"85%"}[cycle];
-  payoutSelect.disabled=isInstant;
-  summary.innerHTML=`<h3>ORDER SUMMARY</h3>
+  const type = programSelect.value;
+  const amount = sizeSelect.value;
+  const price = prices[type][amount];
+  const isInstant = type === "Instant Funding";
+  const cycle = payoutSelect.value;
+  const split = {"3":"60%","7":"80%","21":"85%"}[cycle];
+  payoutSelect.disabled = isInstant;
+  summary.innerHTML = `<h3>ORDER SUMMARY</h3>
     <p><span>Account</span><strong>${money(amount)}</strong></p>
     <p><span>Program</span><strong>${type}</strong></p>
     <p><span>Price</span><strong>${money(price)}</strong></p>
-    ${isInstant?"":`<p><span>Payout cycle</span><strong>Every ${cycle} days</strong></p><p><span>Profit split</span><strong>${split}</strong></p>`}
+    ${isInstant ? `<p><span>Payout</span><strong>On-Demand</strong></p>` : `<p><span>Payout cycle</span><strong>Every ${cycle} days</strong></p><p><span>Profit split</span><strong>${split}</strong></p>`}
     <h2>Total: ${money(price)}</h2>`;
 }
 programSelect.addEventListener("change",()=>refreshSizes());
@@ -287,29 +300,114 @@ refreshSizes();
 
 document.querySelectorAll(".select-account").forEach(button=>{
   button.addEventListener("click",()=>{
-    programSelect.value=button.dataset.program;
-    const source=document.getElementById(button.dataset.sizeId);
+    programSelect.value = button.dataset.program;
+    const source = document.getElementById(button.dataset.sizeId);
     refreshSizes(source.value);
     document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
   });
 });
 document.querySelectorAll("[data-program][data-size]").forEach(link=>{
   link.addEventListener("click",()=>{
-    programSelect.value=link.dataset.program;
+    programSelect.value = link.dataset.program;
     refreshSizes(link.dataset.size);
   });
 });
 
-document.getElementById("register-form").addEventListener("submit",event=>{
+// REGISTER WITH SUPABASE AUTH
+document.getElementById("register-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const password=document.getElementById("reg-password").value;
-  const confirm=document.getElementById("reg-confirm").value;
-  if(password!==confirm){alert("Passwords do not match.");return;}
-  alert("Registration form preview only. Supabase authentication is not connected yet.");
+
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const phone = document.getElementById("reg-phone").value.trim();
+  const country = document.getElementById("reg-country").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const confirm = document.getElementById("reg-confirm").value;
+  const button = document.getElementById("register-button");
+
+  if(password !== confirm){
+    alert("Passwords do not match.");
+    return;
+  }
+  if(password.length < 8){
+    alert("Password must be at least 8 characters.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "CREATING ACCOUNT...";
+
+  const {data,error} = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options:{
+      data:{
+        full_name:name,
+        phone,
+        country
+      },
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+
+  button.disabled = false;
+  button.textContent = "CREATE ACCOUNT";
+
+  if(error){
+    alert("Registration error: " + error.message);
+    return;
+  }
+
+  alert("Registration request received. Check your email to confirm your account, then log in.");
+  document.getElementById("login").scrollIntoView({behavior:"smooth"});
 });
-document.getElementById("login-form").addEventListener("submit",event=>{
+
+// LOGIN WITH SUPABASE AUTH
+document.getElementById("login-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  alert("Login preview only. Supabase authentication is not connected yet.");
+
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  const button = document.getElementById("login-button");
+
+  button.disabled = true;
+  button.textContent = "LOGGING IN...";
+
+  const {data,error} = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = "LOGIN";
+
+  if(error){
+    alert("Login error: " + error.message);
+    return;
+  }
+
+  alert("Login successful. Supabase user ID: " + data.user.id);
+});
+
+// PASSWORD RESET EMAIL
+document.getElementById("forgot-password").addEventListener("click",async event=>{
+  event.preventDefault();
+  const email = document.getElementById("login-email").value.trim();
+
+  if(!email){
+    alert("Enter your email address in the login email field first.");
+    return;
+  }
+
+  const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  if(error){
+    alert("Password reset error: " + error.message);
+  }else{
+    alert("If this email is registered, a password reset link will be sent.");
+  }
 });
 </script>
 </body>
