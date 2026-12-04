@@ -386,8 +386,8 @@ document.getElementById("login-form").addEventListener("submit",async event=>{
     return;
   }
 
-  alert("Login successful. Supabase user ID: " + data.user.id);
-});
+  alert("Login successful!");
+window.location.href = "dashboard.html";
 
 // PASSWORD RESET EMAIL
 document.getElementById("forgot-password").addEventListener("click",async event=>{
@@ -402,9 +402,9 @@ document.getElementById("forgot-password").addEventListener("click",async event=
   const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
     redirectTo: window.location.origin + window.location.pathname
   });
-
   if(error){
-    alert("Password reset error: " + error.message);
+    alert("Password reset er
+ror: " + error.message);
   }else{
     alert("If this email is registered, a password reset link will be sent.");
   }
