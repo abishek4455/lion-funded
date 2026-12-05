@@ -30,7 +30,7 @@ th{color:#d6ad52}.tablewrap{overflow-x:auto}.notice{color:#aaa;font-size:13px;li
 .profile-item small{display:block;margin-bottom:7px}.profile-item strong{font-size:14px}
 .risk-card h2{font-size:22px;margin:10px 0}.progress{height:10px;background:#333;border-radius:20px;overflow:hidden;margin-top:12px}
 .progress-fill{height:100%;background:#c49a42}.risk-state{display:inline-block;padding:8px 13px;border-radius:5px;font-weight:bold;margin:8px 0 15px}
-.risk-safe{background:#123b24;color:#72e49c}.risk-warning{background:#493713;color:#ffd36d}.risk-breached{background:#501d1d;color:#ff8585}
+.risk-safe{background:#123b24;color:#72e49c;font-weight:bold}.risk-warning{background:#493713;color:#ffd36d;font-weight:bold}.risk-breached{background:#501d1d;color:#ff8585;font-weight:bold}
 .risk-info{background:#0b0b0b;border:1px solid #333;border-radius:7px;padding:15px;margin-top:15px;line-height:1.7;font-size:13px;color:#aaa}
 .filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .trade-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
@@ -83,13 +83,13 @@ footer{text-align:center;color:#777;padding:25px}
 <div class="profile-item"><small>User ID</small><strong id="profileUid">-</strong></div><div class="profile-item"><small>Registration Date</small><strong id="profileDate">-</strong></div>
 </div>
 <h2 style="margin-top:25px">TRADER'S TRADING ACCOUNTS</h2>
-<div class="tablewrap"><table><thead><tr><th>Account Number</th><th>Size</th><th>Program</th><th>Platform</th><th>Status</th><th>Initial Balance</th><th>Current Balance</th></tr></thead><tbody id="profileAccounts"><tr><td colspan="7">Select a trader.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Account Number</th><th>Size</th><th>Program</th><th>Platform</th><th>Status</th><th>Initial Balance</th><th>Current Balance</th><th>Equity</th><th>Floating P/L</th><th>Daily DD Used</th><th>Max DD Used</th><th>Risk Status</th></tr></thead><tbody id="profileAccounts"><tr><td colspan="12">Select a trader.</td></tr></tbody></table></div>
 <button type="button" id="closeProfileBtn" style="margin-top:18px">CLOSE PROFILE</button>
 </section>
 
 <section class="panel">
 <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
-<div class="tablewrap"><table><thead><tr><th>Account Number</th><th>Size</th><th>Program</th><th>Platform</th><th>Status</th><th>Initial Balance</th><th>Current Balance</th><th class="adminColumn hidden">Admin Status</th><th class="adminColumn hidden">Admin Balance</th><th class="adminColumn hidden">Action</th></tr></thead><tbody id="accountsTable"><tr><td colspan="10">Loading accounts...</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Account Number</th><th>Size</th><th>Program</th><th>Platform</th><th>Account Status</th><th>Initial Balance</th><th>Current Balance</th><th>Current Equity</th><th>Floating P/L</th><th>Daily DD Used</th><th>Max DD Used</th><th>Risk Status</th><th class="adminColumn hidden">Admin Status</th><th class="adminColumn hidden">Admin Balance</th><th class="adminColumn hidden">Action</th></tr></thead><tbody id="accountsTable"><tr><td colspan="15">Loading accounts...</td></tr></tbody></table></div>
 </section>
 
 <!-- TRADE HISTORY -->
@@ -137,7 +137,7 @@ footer{text-align:center;color:#777;padding:25px}
 <h2>🛡️ RISK MANAGEMENT</h2><p class="notice">Monitor daily and maximum static drawdown for your selected account.</p>
 <label>Select Trading Account</label><select id="riskAccount"><option value="">Loading accounts...</option></select>
 <div id="riskDetails"><p class="notice">Select an account to view risk details.</p></div>
-<div class="risk-info"><strong style="color:#d6ad52">RISK RULES</strong><br>Daily Drawdown: 4% of Start-of-Day Balance<br>Maximum Static Drawdown: 7% of Initial Balance<br>Daily Reset Target: 00:00 UTC<br><br><strong style="color:#eee">Important:</strong> This prototype uses database Current Balance as a proxy. It does not receive live MT5 equity, floating P/L, or automatically reset daily balances.</div>
+<div class="risk-info"><strong style="color:#d6ad52">RISK RULES</strong><br>Daily Drawdown: 4% of Start-of-Day Equity<br>Maximum Static Drawdown: 7% of Initial Balance<br>Daily Reset Target: 00:00 UTC<br><br><strong style="color:#eee">Important:</strong> Equity and Floating P/L shown here are database values. They are not live MT5 values until a verified MT5 integration sends updates.</div>
 </section>
 
 <section class="panel" id="payoutRequestPanel">
@@ -209,28 +209,50 @@ function renderTraders(){
 async function openTraderProfile(x){
  if(!isAdmin)return;
  [["profileName",x.full_name],["profileEmail",x.email],["profilePhone",x.phone],["profileCountry",x.country],["profileUid",x.user_id],["profileDate",formatDate(x.created_at)]].forEach(([id,v])=>document.getElementById(id).textContent=v||"Not provided");
- const p=document.getElementById("traderProfilePanel"),t=document.getElementById("profileAccounts");p.classList.remove("hidden");t.innerHTML='<tr><td colspan="7">Loading...</td></tr>';p.scrollIntoView({behavior:"smooth"});
- const {data,error}=await supabaseClient.from("trading_accounts").select("account_number,account_size,program,platform,status,initial_balance,current_balance").eq("user_id",x.user_id).order("created_at",{ascending:false});
- if(error){t.innerHTML='<tr><td colspan="7">Could not load accounts.</td></tr>';showMessage(error.message,true);return;}
- if(!data?.length){t.innerHTML='<tr><td colspan="7">No trading accounts assigned.</td></tr>';return;}
- t.innerHTML=data.map(a=>`<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td>${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td></tr>`).join("");
+ const p=document.getElementById("traderProfilePanel"),t=document.getElementById("profileAccounts");p.classList.remove("hidden");t.innerHTML='<tr><td colspan="12">Loading...</td></tr>';p.scrollIntoView({behavior:"smooth"});
+ const {data,error}=await supabaseClient.from("trading_accounts").select("account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_equity,daily_loss_limit,max_loss_limit").eq("user_id",x.user_id).order("created_at",{ascending:false});
+ if(error){t.innerHTML='<tr><td colspan="10">Could not load accounts.</td></tr>';showMessage(error.message,true);return;}
+ if(!data?.length){t.innerHTML='<tr><td colspan="10">No trading accounts assigned.</td></tr>';return;}
+ t.innerHTML=data.map(a=>{const m=getRiskMetrics(a);return `<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td>${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td><td>${money(m.equity)}</td><td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td><td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td></tr>`;}).join("");
 }
 document.getElementById("closeProfileBtn").addEventListener("click",()=>{document.getElementById("traderProfilePanel").classList.add("hidden");document.getElementById("tradersPanel").scrollIntoView({behavior:"smooth"});});
 
+/* SHARED EQUITY / DRAWDOWN DISPLAY METRICS (database values only) */
+function getRiskMetrics(a){
+ const initial=Number(a.initial_balance??a.account_size??0);
+ const balance=Number(a.current_balance??0);
+ const equity=Number(a.current_equity??balance);
+ const floating=Number(a.floating_profit_loss??(equity-balance));
+ const dailyStart=Number(a.daily_start_equity??a.daily_start_balance??balance);
+ const dailyLimit=Number(a.daily_loss_limit??dailyStart*.04);
+ const maxLimit=Number(a.max_loss_limit??initial*.07);
+ const dailyUsed=Math.max(0,dailyStart-equity);
+ const maxUsed=Math.max(0,initial-equity);
+ const dailyFloor=dailyStart-dailyLimit;
+ const maxFloor=initial-maxLimit;
+ let riskStatus=a.status||"UNKNOWN", riskClass="status";
+ if(a.status==="Breached"||equity<=dailyFloor||equity<=maxFloor){riskStatus="BREACHED";riskClass="risk-breached";}
+ else if(a.status!=="Active"){riskStatus=String(a.status||"UNKNOWN").toUpperCase();riskClass="status";}
+ else if(dailyLimit>0&&dailyLimit-dailyUsed<=dailyLimit*.25 || maxLimit>0&&maxLimit-maxUsed<=maxLimit*.25){riskStatus="WARNING";riskClass="risk-warning";}
+ else {riskStatus="SAFE";riskClass="risk-safe";}
+ return {equity,floating,dailyUsed,maxUsed,riskStatus,riskClass,dailyStart,dailyLimit,maxLimit,initial,balance};
+}
+
 /* ACCOUNTS */
 async function loadAccounts(){
- let q=supabaseClient.from("trading_accounts").select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,created_at,daily_start_balance,daily_loss_limit,max_loss_limit,daily_reset_at,breach_reason").order("created_at",{ascending:false});
+ let q=supabaseClient.from("trading_accounts").select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_balance,daily_start_equity,daily_loss_limit,max_loss_limit,daily_reset_at,breach_reason,created_at").order("created_at",{ascending:false});
  if(!isAdmin)q=q.eq("user_id",currentUser.id);
  const {data,error}=await q;
- if(error){showMessage("Account loading error: "+error.message,true);document.getElementById("accountsTable").innerHTML='<tr><td colspan="10">Could not load accounts.</td></tr>';return;}
+ if(error){showMessage("Account loading error: "+error.message,true);document.getElementById("accountsTable").innerHTML='<tr><td colspan="15">Could not load accounts.</td></tr>';return;}
  currentAccounts=data||[];document.getElementById("accountCount").textContent=currentAccounts.length;
  document.getElementById("totalBalance").textContent=money(currentAccounts.reduce((s,a)=>s+Number(a.current_balance||0),0));
  document.getElementById("portalStatus").textContent=isAdmin?"Admin":"Trader";
  updatePayoutAccountOptions();updateRiskAccountOptions();updateTradeAccountOptions();
- if(!currentAccounts.length){document.getElementById("accountsTable").innerHTML='<tr><td colspan="10">No Trading Account Yet</td></tr>';return;}
+ if(!currentAccounts.length){document.getElementById("accountsTable").innerHTML='<tr><td colspan="15">No Trading Account Yet</td></tr>';return;}
  document.getElementById("accountsTable").innerHTML=currentAccounts.map(a=>{
+  const m=getRiskMetrics(a);
   const controls=isAdmin?`<td><select class="row-select status-input"><option ${a.status==="Pending"?"selected":""}>Pending</option><option ${a.status==="Active"?"selected":""}>Active</option><option ${a.status==="Suspended"?"selected":""}>Suspended</option><option ${a.status==="Breached"?"selected":""}>Breached</option></select></td><td><input class="row-input balance-input" type="number" min="0" step=".01" value="${Number(a.current_balance||0)}"></td><td><button class="update-btn" data-num="${safeText(a.account_number)}">UPDATE</button></td>`:"";
-  return `<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td class="status">${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td>${controls}</tr>`;
+  return `<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td class="status">${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td><td>${money(m.equity)}</td><td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td><td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td>${controls}</tr>`;
  }).join("");
  if(isAdmin)document.querySelectorAll(".update-btn").forEach(b=>b.addEventListener("click",updateAccount));
  showMessage(isAdmin?"Admin access verified. Accounts loaded.":"Your accounts loaded successfully.");
@@ -254,13 +276,16 @@ function updateRiskAccountOptions(){
 function renderRiskDetails(){
  const a=currentAccounts.find(x=>x.id===document.getElementById("riskAccount").value),c=document.getElementById("riskDetails");
  if(!a){c.innerHTML='<p class="notice">Select an account to view risk details.</p>';return;}
- const initial=Number(a.initial_balance??a.account_size??0),current=Number(a.current_balance??0),ds=Number(a.daily_start_balance??current),dl=Number(a.daily_loss_limit??ds*.04),ml=Number(a.max_loss_limit??initial*.07),dt=ds-dl,mt=initial-ml,dr=Math.max(0,current-dt),mr=Math.max(0,current-mt),du=Math.max(0,ds-current),mu=Math.max(0,initial-current),dp=dl?Math.min(100,Math.max(0,du/dl*100)):0,mp=ml?Math.min(100,Math.max(0,mu/ml*100)):0,db=current<=dt,mb=current<=mt,breach=db||mb,warn=!breach&&(dr<=dl*.25||mr<=ml*.25);
- const state=breach?"BREACHED":warn?"WARNING":"SAFE",cls=breach?"risk-breached":warn?"risk-warning":"risk-safe";
- c.innerHTML=`<span class="risk-state ${cls}">${state}</span><p class="notice">${breach?(db?"Daily drawdown threshold reached.":"Maximum static drawdown threshold reached."):warn?"Remaining drawdown allowance is low.":"Within displayed risk limits."}</p>
- <div class="risk-grid"><div class="risk-card"><small>Current Balance (Equity Proxy)</small><h2>${money(current)}</h2></div><div class="risk-card"><small>Daily Starting Balance</small><h2>${money(ds)}</h2></div><div class="risk-card"><small>Initial Balance</small><h2>${money(initial)}</h2></div></div>
- <div class="risk-grid"><div class="risk-card"><small>Daily Loss Limit — 4%</small><h2>${money(dl)}</h2><p class="notice">Threshold: ${money(dt)}</p><div class="progress"><div class="progress-fill" style="width:${dp}%"></div></div><p class="notice">Used: ${money(du)} | Remaining: ${money(dr)}</p></div>
- <div class="risk-card"><small>Maximum Static Loss — 7%</small><h2>${money(ml)}</h2><p class="notice">Threshold: ${money(mt)}</p><div class="progress"><div class="progress-fill" style="width:${mp}%"></div></div><p class="notice">Used: ${money(mu)} | Remaining: ${money(mr)}</p></div></div>
- <div class="risk-info">Account: ${safeText(a.account_number)}<br>Status: ${safeText(a.status)}<br>Stored reset timestamp: ${safeText(formatDate(a.daily_reset_at))}<br><br>Informational only: no live MT5 equity, floating P/L, automatic reset, or automatic breach enforcement.</div>`;
+ const m=getRiskMetrics(a),dailyFloor=m.dailyStart-m.dailyLimit,maxFloor=m.initial-m.maxLimit;
+ const dailyRemaining=Math.max(0,m.dailyLimit-m.dailyUsed),maxRemaining=Math.max(0,m.maxLimit-m.maxUsed);
+ const dailyPct=m.dailyLimit?Math.min(100,m.dailyUsed/m.dailyLimit*100):0,maxPct=m.maxLimit?Math.min(100,m.maxUsed/m.maxLimit*100):0;
+ const breached=m.riskStatus==="BREACHED",warning=m.riskStatus==="WARNING";
+ const cls=breached?"risk-breached":warning?"risk-warning":"risk-safe";
+ c.innerHTML=`<span class="risk-state ${cls}">${safeText(m.riskStatus)}</span><p class="notice">${breached?(a.breach_reason?safeText(a.breach_reason):"A drawdown threshold has been reached."):warning?"Remaining drawdown allowance is low.":"Within displayed risk limits."}</p>
+ <div class="risk-grid"><div class="risk-card"><small>Current Balance</small><h2>${money(m.balance)}</h2></div><div class="risk-card"><small>Current Equity</small><h2>${money(m.equity)}</h2></div><div class="risk-card"><small>Floating P/L</small><h2>${money(m.floating)}</h2></div><div class="risk-card"><small>Daily Starting Equity</small><h2>${money(m.dailyStart)}</h2></div><div class="risk-card"><small>Initial Balance</small><h2>${money(m.initial)}</h2></div></div>
+ <div class="risk-grid"><div class="risk-card"><small>Daily Loss Limit — 4%</small><h2>${money(m.dailyLimit)}</h2><p class="notice">Threshold: ${money(dailyFloor)}</p><div class="progress"><div class="progress-fill" style="width:${dailyPct}%"></div></div><p class="notice">Used: ${money(m.dailyUsed)} | Remaining: ${money(dailyRemaining)}</p></div>
+ <div class="risk-card"><small>Maximum Static Loss — 7%</small><h2>${money(m.maxLimit)}</h2><p class="notice">Threshold: ${money(maxFloor)}</p><div class="progress"><div class="progress-fill" style="width:${maxPct}%"></div></div><p class="notice">Used: ${money(m.maxUsed)} | Remaining: ${money(maxRemaining)}</p></div></div>
+ <div class="risk-info">Account: ${safeText(a.account_number)}<br>Account Status: ${safeText(a.status)}<br>Risk Status: ${safeText(m.riskStatus)}<br>Stored reset timestamp: ${safeText(formatDate(a.daily_reset_at))}<br><br>Equity and Floating P/L are database values. They are not live MT5 values until a verified MT5 integration sends updates.</div>`;
 }
 document.getElementById("riskAccount").addEventListener("change",renderRiskDetails);
 
@@ -299,7 +324,7 @@ async function updatePayout(e){
 document.getElementById("assignForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!isAdmin){showMessage("Admin permission required.",true);return;}
  const b=document.getElementById("assignBtn"),size=Number(document.getElementById("accountSize").value);b.disabled=true;
- const account={user_id:document.getElementById("traderUid").value.trim(),account_number:document.getElementById("accountNumber").value.trim(),account_size:size,program:document.getElementById("program").value,platform:document.getElementById("platform").value,status:document.getElementById("accountStatus").value,initial_balance:size,current_balance:size,daily_start_balance:size,daily_loss_limit:size*.04,max_loss_limit:size*.07,daily_reset_at:new Date().toISOString()};
+ const account={user_id:document.getElementById("traderUid").value.trim(),account_number:document.getElementById("accountNumber").value.trim(),account_size:size,program:document.getElementById("program").value,platform:document.getElementById("platform").value,status:document.getElementById("accountStatus").value,initial_balance:size,current_balance:size,current_equity:size,floating_profit_loss:0,daily_start_balance:size,daily_start_equity:size,daily_loss_limit:size*.04,max_loss_limit:size*.07,daily_reset_at:new Date().toISOString()};
  const {error}=await supabaseClient.from("trading_accounts").insert(account);b.disabled=false;
  if(error){showMessage("Assignment failed: "+error.message,true);return;}e.target.reset();showMessage("Account assigned successfully.");await loadAccounts();
 });
