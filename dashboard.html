@@ -37,6 +37,7 @@ th{color:#d6ad52}.tablewrap{overflow-x:auto}.notice{color:#aaa;font-size:13px;li
 .trade-stat{background:#0b0b0b;border:1px solid #333;border-radius:8px;padding:15px}.trade-stat small{color:#aaa}
 .trade-stat strong{display:block;color:#d6ad52;font-size:21px;margin-top:8px}
 .action-btn{margin:2px;padding:7px 9px;font-size:11px}.danger-btn{background:#7b2929;color:#fff}
+.rr-preview{background:#0b0b0b;border:1px solid #6b5428;border-radius:7px;padding:12px;margin:0 0 15px;color:#d6ad52;font-size:13px;line-height:1.6}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:600px){header{padding:15px;gap:10px}main{margin-top:25px}.panel{padding:16px}}
 </style>
@@ -125,10 +126,11 @@ footer{text-align:center;color:#777;padding:25px}
 <div><label>Open Time</label><input id="tradeOpenedAt" type="datetime-local"></div>
 <div><label>Close Time (optional)</label><input id="tradeClosedAt" type="datetime-local"></div>
 </div>
+<div class="rr-preview" id="rrPreview">Enter Entry, Stop Loss and Take Profit to calculate Risk/Reward.</div>
 <button type="submit" id="saveTradeBtn">ADD TRADE RECORD</button>
 </form>
 </section>
-<div class="tablewrap"><table><thead><tr><th>Open Time</th><th>Account</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Exit</th><th>SL</th><th>TP</th><th>P/L</th><th>Status</th><th class="tradeAdminColumn hidden">Admin Action</th></tr></thead><tbody id="tradesTable"><tr><td colspan="12">Loading trade history...</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Open Time</th><th>Account</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Exit</th><th>SL</th><th>TP</th><th>Risk (Price)</th><th>Reward (Price)</th><th>R:R</th><th>P/L</th><th>Status</th><th class="tradeAdminColumn hidden">Admin Action</th></tr></thead><tbody id="tradesTable"><tr><td colspan="15">Loading trade history...</td></tr></tbody></table></div>
 </section>
 
 <section class="panel" id="riskPanel">
@@ -310,11 +312,28 @@ function updateTradeAccountOptions(){
  if(currentAccounts.some(a=>a.id===old))filter.value=old;
 }
 async function loadTrades(){
- const t=document.getElementById("tradesTable");t.innerHTML='<tr><td colspan="12">Loading trade history...</td></tr>';
+ const t=document.getElementById("tradesTable");t.innerHTML='<tr><td colspan="15">Loading trade history...</td></tr>';
  const {data,error}=await supabaseClient.from("trade_history").select("id,user_id,trading_account_id,symbol,trade_type,lot_size,entry_price,exit_price,stop_loss,take_profit,profit_loss,status,opened_at,closed_at,created_at").order("opened_at",{ascending:false});
- if(error){t.innerHTML='<tr><td colspan="12">Could not load trade history.</td></tr>';showMessage("Trade history error: "+error.message,true);return;}
+ if(error){t.innerHTML='<tr><td colspan="15">Could not load trade history.</td></tr>';showMessage("Trade history error: "+error.message,true);return;}
  allTrades=data||[];renderTrades();
 }
+function calculateTradeRR(trade){
+ const entry=Number(trade.entry_price),sl=trade.stop_loss==null||trade.stop_loss===""?null:Number(trade.stop_loss),tp=trade.take_profit==null||trade.take_profit===""?null:Number(trade.take_profit);
+ if(!Number.isFinite(entry)||entry<=0||sl===null||tp===null||!Number.isFinite(sl)||!Number.isFinite(tp))return null;
+ const risk=trade.trade_type==="BUY"?entry-sl:sl-entry;
+ const reward=trade.trade_type==="BUY"?tp-entry:entry-tp;
+ if(risk<=0||reward<=0)return {invalid:true};
+ return {risk,reward,ratio:reward/risk};
+}
+function updateRRPreview(){
+ const result=calculateTradeRR({trade_type:document.getElementById("tradeType").value,entry_price:document.getElementById("tradeEntry").value,stop_loss:document.getElementById("tradeSL").value,take_profit:document.getElementById("tradeTP").value});
+ const preview=document.getElementById("rrPreview");
+ if(!result){preview.textContent="Enter Entry, Stop Loss and Take Profit to calculate Risk/Reward.";return;}
+ if(result.invalid){preview.textContent="Invalid setup: check that SL and TP are on the correct side of Entry for the selected trade direction.";return;}
+ preview.textContent=`Risk: ${result.risk.toLocaleString("en-US")} price units | Reward: ${result.reward.toLocaleString("en-US")} price units | Risk/Reward: 1:${result.ratio.toFixed(2)}`;
+}
+["tradeType","tradeEntry","tradeSL","tradeTP"].forEach(id=>document.getElementById(id).addEventListener("input",updateRRPreview));
+
 function renderTrades(){
  const accountId=document.getElementById("tradeAccountFilter").value,symbol=document.getElementById("tradeSymbolFilter").value,side=document.getElementById("tradeSideFilter").value,status=document.getElementById("tradeStatusFilter").value;
  const filtered=allTrades.filter(x=>(!accountId||x.trading_account_id===accountId)&&(!symbol||x.symbol===symbol)&&(!side||x.trade_type===side)&&(!status||x.status===status));
@@ -325,10 +344,10 @@ function renderTrades(){
  document.getElementById("tradeNetPL").style.color=net<0?"#ff8585":"#d6ad52";
  document.getElementById("tradeOpen").textContent=filtered.filter(x=>x.status==="OPEN").length;
  const t=document.getElementById("tradesTable");
- if(!filtered.length){t.innerHTML='<tr><td colspan="12">No trade records found.</td></tr>';return;}
+ if(!filtered.length){t.innerHTML='<tr><td colspan="15">No trade records found.</td></tr>';return;}
  t.innerHTML=filtered.map(x=>{
   const a=currentAccounts.find(z=>z.id===x.trading_account_id),actions=isAdmin?`<td><button class="action-btn edit-trade-btn" data-id="${safeText(x.id)}">EDIT</button><button class="action-btn danger-btn delete-trade-btn" data-id="${safeText(x.id)}">DELETE</button></td>`:"";
-  return `<tr><td>${safeText(formatDate(x.opened_at))}</td><td>${safeText(a?.account_number||"Account")}</td><td>${safeText(x.symbol)}</td><td>${safeText(x.trade_type)}</td><td>${Number(x.lot_size).toFixed(2)}</td><td>${safeText(x.entry_price)}</td><td>${x.exit_price==null?"—":safeText(x.exit_price)}</td><td>${x.stop_loss==null?"—":safeText(x.stop_loss)}</td><td>${x.take_profit==null?"—":safeText(x.take_profit)}</td><td style="color:${Number(x.profit_loss)<0?"#ff8585":"#72e49c"}">${money(x.profit_loss)}</td><td class="status">${safeText(x.status)}</td>${actions}</tr>`;
+  return `<tr><td>${safeText(formatDate(x.opened_at))}</td><td>${safeText(a?.account_number||"Account")}</td><td>${safeText(x.symbol)}</td><td>${safeText(x.trade_type)}</td><td>${Number(x.lot_size).toFixed(2)}</td><td>${safeText(x.entry_price)}</td><td>${x.exit_price==null?"—":safeText(x.exit_price)}</td><td>${x.stop_loss==null?"—":safeText(x.stop_loss)}</td><td>${x.take_profit==null?"—":safeText(x.take_profit)}</td><td>${calculateTradeRR(x)&&!calculateTradeRR(x).invalid?safeText(calculateTradeRR(x).risk):"—"}</td><td>${calculateTradeRR(x)&&!calculateTradeRR(x).invalid?safeText(calculateTradeRR(x).reward):"—"}</td><td>${calculateTradeRR(x)&&!calculateTradeRR(x).invalid?"1:"+calculateTradeRR(x).ratio.toFixed(2):"—"}</td><td style="color:${Number(x.profit_loss)<0?"#ff8585":"#72e49c"}">${money(x.profit_loss)}</td><td class="status">${safeText(x.status)}</td>${actions}</tr>`;
  }).join("");
  if(isAdmin){
   t.querySelectorAll(".delete-trade-btn").forEach(b=>b.addEventListener("click",deleteTrade));
@@ -346,7 +365,7 @@ document.getElementById("tradeForm").addEventListener("submit",async e=>{
  const b=document.getElementById("saveTradeBtn");b.disabled=true;b.textContent="SAVING...";
  const {error}=await supabaseClient.from("trade_history").insert(payload);b.disabled=false;b.textContent="ADD TRADE RECORD";
  if(error){showMessage("Trade insert failed: "+error.message,true);return;}
- e.target.reset();showMessage("Trade record added.");await loadTrades();
+ e.target.reset();updateRRPreview();showMessage("Trade record added.");await loadTrades();
 });
 async function deleteTrade(e){
  if(!isAdmin)return;const id=e.currentTarget.dataset.id;if(!confirm("Delete this trade record permanently?"))return;
@@ -375,6 +394,7 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
  if(error){showMessage("Logout error: "+error.message,true);this.disabled=false;this.textContent="LOG OUT";return;}
  window.location.replace("index.html#login");
 });
+updateRRPreview();
 startDashboard();
 </script>
 </body>
