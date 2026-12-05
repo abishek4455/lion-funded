@@ -373,16 +373,62 @@ async function deleteTrade(e){
  if(error){showMessage("Delete failed: "+error.message,true);return;}showMessage("Trade deleted.");await loadTrades();
 }
 async function editTrade(e){
- if(!isAdmin)return;const trade=allTrades.find(x=>x.id===e.currentTarget.dataset.id);if(!trade)return;
- const nextStatus=prompt("Enter trade status: OPEN or CLOSED",trade.status);if(nextStatus===null)return;
- const status=nextStatus.trim().toUpperCase();if(!["OPEN","CLOSED"].includes(status)){showMessage("Status must be OPEN or CLOSED.",true);return;}
- const nextPL=prompt("Enter Profit/Loss in USD",String(trade.profit_loss??0));if(nextPL===null)return;
- const pl=Number(nextPL);if(!Number.isFinite(pl)){showMessage("Enter a valid P/L amount.",true);return;}
- const nextExit=prompt("Enter exit price, or leave blank if not available",trade.exit_price??"");if(nextExit===null)return;
- const exit=nextExit.trim()===""?null:Number(nextExit);if(exit!==null&&(!Number.isFinite(exit)||exit<=0)){showMessage("Enter a valid exit price.",true);return;}
- const update={status,profit_loss:pl,exit_price:exit,closed_at:status==="CLOSED"?(trade.closed_at||new Date().toISOString()):null};
+ if(!isAdmin)return;
+ const trade=allTrades.find(x=>x.id===e.currentTarget.dataset.id);
+ if(!trade)return;
+
+ const nextLots=prompt("Enter lot size",String(trade.lot_size??""));
+ if(nextLots===null)return;
+ const lots=Number(nextLots);
+ if(!Number.isFinite(lots)||lots<=0){showMessage("Enter a valid lot size greater than zero.",true);return;}
+
+ const nextEntry=prompt("Enter entry price",String(trade.entry_price??""));
+ if(nextEntry===null)return;
+ const entry=Number(nextEntry);
+ if(!Number.isFinite(entry)||entry<=0){showMessage("Enter a valid entry price.",true);return;}
+
+ const nextSL=prompt("Enter Stop Loss, or leave blank for no SL",trade.stop_loss??"");
+ if(nextSL===null)return;
+ const sl=nextSL.trim()===""?null:Number(nextSL);
+ if(sl!==null&&(!Number.isFinite(sl)||sl<=0)){showMessage("Enter a valid Stop Loss or leave it blank.",true);return;}
+
+ const nextTP=prompt("Enter Take Profit, or leave blank for no TP",trade.take_profit??"");
+ if(nextTP===null)return;
+ const tp=nextTP.trim()===""?null:Number(nextTP);
+ if(tp!==null&&(!Number.isFinite(tp)||tp<=0)){showMessage("Enter a valid Take Profit or leave it blank.",true);return;}
+
+ const nextStatus=prompt("Enter trade status: OPEN or CLOSED",trade.status);
+ if(nextStatus===null)return;
+ const status=nextStatus.trim().toUpperCase();
+ if(!["OPEN","CLOSED"].includes(status)){showMessage("Status must be OPEN or CLOSED.",true);return;}
+
+ const nextPL=prompt("Enter Profit/Loss in USD",String(trade.profit_loss??0));
+ if(nextPL===null)return;
+ const pl=Number(nextPL);
+ if(!Number.isFinite(pl)){showMessage("Enter a valid P/L amount.",true);return;}
+
+ const nextExit=prompt("Enter exit price, or leave blank if not available",trade.exit_price??"");
+ if(nextExit===null)return;
+ const exit=nextExit.trim()===""?null:Number(nextExit);
+ if(exit!==null&&(!Number.isFinite(exit)||exit<=0)){showMessage("Enter a valid exit price or leave it blank.",true);return;}
+
+ const update={
+  lot_size:lots,
+  entry_price:entry,
+  stop_loss:sl,
+  take_profit:tp,
+  status,
+  profit_loss:pl,
+  exit_price:exit,
+  closed_at:status==="CLOSED"?(trade.closed_at||new Date().toISOString()):null
+ };
+ const b=e.currentTarget;
+ b.disabled=true;
  const {error}=await supabaseClient.from("trade_history").update(update).eq("id",trade.id);
- if(error){showMessage("Trade update failed: "+error.message,true);return;}showMessage("Trade record updated.");await loadTrades();
+ b.disabled=false;
+ if(error){showMessage("Trade update failed: "+error.message,true);return;}
+ showMessage("Trade record updated successfully.");
+ await loadTrades();
 }
 
 /* REFRESH / LOGOUT */
