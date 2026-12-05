@@ -309,15 +309,55 @@ async function loadPayouts(){
  const {data,error}=await supabaseClient.from("payout_requests").select("id,user_id,trading_account_id,requested_amount,status,admin_note,created_at").order("created_at",{ascending:false});
  if(error){t.innerHTML='<tr><td colspan="6">Could not load payout requests.</td></tr>';showMessage("Payout loading error: "+error.message,true);return;}
  if(!data?.length){t.innerHTML='<tr><td colspan="6">No payout requests yet.</td></tr>';return;}
- t.innerHTML=data.map(x=>{const a=currentAccounts.find(z=>z.id===x.trading_account_id),controls=isAdmin?`<td><select class="row-select payout-status-input"><option ${x.status==="Pending"?"selected":""}>Pending</option><option ${x.status==="Approved"?"selected":""}>Approved</option><option ${x.status==="Rejected"?"selected":""}>Rejected</option><option ${x.status==="Paid"?"selected":""}>Paid</option></select><input class="row-input payout-note-input" placeholder="Admin note" value="${safeText(x.admin_note||"")}"><button class="update-payout-btn" data-id="${safeText(x.id)}">SAVE</button></td>`:"";
- return `<tr><td>${safeText(formatDate(x.created_at))}</td><td>${safeText(a?.account_number||x.trading_account_id||"Not available")}</td><td>${money(x.requested_amount)}</td><td class="payout-status">${safeText(x.status)}</td><td>${safeText(x.admin_note||"—")}</td>${controls}</tr>`;}).join("");
+ t.innerHTML=data.map(x=>{
+  const a=currentAccounts.find(z=>z.id===x.trading_account_id);
+  let controls="";
+  if(isAdmin && (x.status==="Pending" || x.status==="Approved")){
+   const options=x.status==="Pending"
+    ? `<option value="Approved">Approve</option><option value="Rejected">Reject</option>`
+    : `<option value="Paid">Mark as Paid</option>`;
+   controls=`<td><select class="row-select payout-status-input">${options}</select><input class="row-input payout-note-input" placeholder="Admin note" value="${safeText(x.admin_note||"")}"><button class="update-payout-btn" data-id="${safeText(x.id)}" data-current-status="${safeText(x.status)}">SAVE</button></td>`;
+  } else if(isAdmin) {
+   controls='<td>—</td>';
+  }
+  return `<tr><td>${safeText(formatDate(x.created_at))}</td><td>${safeText(a?.account_number||x.trading_account_id||"Not available")}</td><td>${money(x.requested_amount)}</td><td class="payout-status">${safeText(x.status)}</td><td>${safeText(x.admin_note||"—")}</td>${controls}</tr>`;
+ }).join("");
  if(isAdmin)t.querySelectorAll(".update-payout-btn").forEach(b=>b.addEventListener("click",updatePayout));
 }
 async function updatePayout(e){
- if(!isAdmin)return;const b=e.currentTarget,r=b.closest("tr"),status=r.querySelector(".payout-status-input").value,note=r.querySelector(".payout-note-input").value.trim();
- if(!confirm("Save payout status as "+status+"?"))return;b.disabled=true;
- const {error}=await supabaseClient.from("payout_requests").update({status,admin_note:note,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.id);b.disabled=false;
- if(error){showMessage("Payout update failed: "+error.message,true);return;}showMessage("Payout updated.");await loadPayouts();
+ if(!isAdmin)return;
+ const b=e.currentTarget,r=b.closest("tr"),status=r.querySelector(".payout-status-input").value,note=r.querySelector(".payout-note-input").value.trim();
+ const currentStatus=b.dataset.currentStatus;
+ if(currentStatus==="Pending" && !["Approved","Rejected"].includes(status)){
+  showMessage("Pending requests can only be approved or rejected.",true);return;
+ }
+ if(currentStatus==="Approved" && status!=="Paid"){
+  showMessage("An approved request can only be marked as Paid.",true);return;
+ }
+ const action=status==="Approved"?"approve":status==="Rejected"?"reject":"mark as Paid";
+ if(!confirm("Are you sure you want to "+action+" this payout request?"))return;
+ b.disabled=true;b.textContent="SAVING...";
+ let error=null;
+ if(status==="Approved" || status==="Rejected"){
+  const result=await supabaseClient.rpc("admin_review_payout",{
+   p_request_id:b.dataset.id,
+   p_new_status:status,
+   p_admin_note:note||null
+  });
+  error=result.error;
+ } else if(status==="Paid" && currentStatus==="Approved"){
+  const result=await supabaseClient.from("payout_requests")
+   .update({status:"Paid",admin_note:note,reviewed_at:new Date().toISOString()})
+   .eq("id",b.dataset.id).eq("status","Approved").select("id").maybeSingle();
+  error=result.error;
+  if(!error && !result.data)error=new Error("Request was not updated. Refresh and check its current status.");
+ } else {
+  error=new Error("Invalid payout status transition.");
+ }
+ b.disabled=false;b.textContent="SAVE";
+ if(error){showMessage("Payout update failed: "+error.message,true);return;}
+ showMessage("Payout status updated successfully.");
+ await loadPayouts();
 }
 
 /* ASSIGN ACCOUNT */
