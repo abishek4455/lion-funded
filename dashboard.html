@@ -377,58 +377,62 @@ async function editTrade(e){
  const trade=allTrades.find(x=>x.id===e.currentTarget.dataset.id);
  if(!trade)return;
 
- const nextLots=prompt("Enter lot size",String(trade.lot_size??""));
- if(nextLots===null)return;
- const lots=Number(nextLots);
- if(!Number.isFinite(lots)||lots<=0){showMessage("Enter a valid lot size greater than zero.",true);return;}
-
- const nextEntry=prompt("Enter entry price",String(trade.entry_price??""));
- if(nextEntry===null)return;
- const entry=Number(nextEntry);
- if(!Number.isFinite(entry)||entry<=0){showMessage("Enter a valid entry price.",true);return;}
-
- const nextSL=prompt("Enter Stop Loss, or leave blank for no SL",trade.stop_loss??"");
- if(nextSL===null)return;
- const sl=nextSL.trim()===""?null:Number(nextSL);
- if(sl!==null&&(!Number.isFinite(sl)||sl<=0)){showMessage("Enter a valid Stop Loss or leave it blank.",true);return;}
-
- const nextTP=prompt("Enter Take Profit, or leave blank for no TP",trade.take_profit??"");
- if(nextTP===null)return;
- const tp=nextTP.trim()===""?null:Number(nextTP);
- if(tp!==null&&(!Number.isFinite(tp)||tp<=0)){showMessage("Enter a valid Take Profit or leave it blank.",true);return;}
-
- const nextStatus=prompt("Enter trade status: OPEN or CLOSED",trade.status);
- if(nextStatus===null)return;
- const status=nextStatus.trim().toUpperCase();
- if(!["OPEN","CLOSED"].includes(status)){showMessage("Status must be OPEN or CLOSED.",true);return;}
-
- const nextPL=prompt("Enter Profit/Loss in USD",String(trade.profit_loss??0));
- if(nextPL===null)return;
- const pl=Number(nextPL);
- if(!Number.isFinite(pl)){showMessage("Enter a valid P/L amount.",true);return;}
-
- const nextExit=prompt("Enter exit price, or leave blank if not available",trade.exit_price??"");
- if(nextExit===null)return;
- const exit=nextExit.trim()===""?null:Number(nextExit);
- if(exit!==null&&(!Number.isFinite(exit)||exit<=0)){showMessage("Enter a valid exit price or leave it blank.",true);return;}
-
- const update={
-  lot_size:lots,
-  entry_price:entry,
-  stop_loss:sl,
-  take_profit:tp,
-  status,
-  profit_loss:pl,
-  exit_price:exit,
-  closed_at:status==="CLOSED"?(trade.closed_at||new Date().toISOString()):null
- };
- const b=e.currentTarget;
- b.disabled=true;
- const {error}=await supabaseClient.from("trade_history").update(update).eq("id",trade.id);
- b.disabled=false;
- if(error){showMessage("Trade update failed: "+error.message,true);return;}
- showMessage("Trade record updated successfully.");
- await loadTrades();
+ // Use an in-page editor instead of chained browser prompts.
+ // Mobile browsers can suppress the second and later prompt dialogs.
+ document.getElementById("tradeEditModal")?.remove();
+ const overlay=document.createElement("div");
+ overlay.id="tradeEditModal";
+ overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+ const panel=document.createElement("div");
+ panel.style.cssText="width:min(100%,520px);max-height:92vh;overflow:auto;background:#151515;border:1px solid #b58b35;border-radius:14px;padding:20px;color:#fff;box-shadow:0 15px 50px #000";
+ panel.innerHTML=`
+ <h2 style="color:#d6ad52;margin:0 0 6px">✏️ EDIT TRADE</h2>
+ <p style="color:#aaa;font-size:13px;margin:0 0 16px">${safeText(trade.symbol||"Trade")} · ${safeText(trade.trade_type||"")}</p>
+ <form id="tradeEditForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+ <div><label>Lot Size</label><input name="lot_size" type="number" min="0.01" step="0.01" required value="${safeText(trade.lot_size??"")}"></div>
+ <div><label>Entry Price</label><input name="entry_price" type="number" min="0.00001" step="0.00001" required value="${safeText(trade.entry_price??"")}"></div>
+ <div><label>Stop Loss</label><input name="stop_loss" type="number" min="0.00001" step="0.00001" value="${safeText(trade.stop_loss??"")}"></div>
+ <div><label>Take Profit</label><input name="take_profit" type="number" min="0.00001" step="0.00001" value="${safeText(trade.take_profit??"")}"></div>
+ <div><label>Exit Price</label><input name="exit_price" type="number" min="0.00001" step="0.00001" value="${safeText(trade.exit_price??"")}"></div>
+ <div><label>Profit / Loss (USD)</label><input name="profit_loss" type="number" step="0.01" value="${safeText(trade.profit_loss??0)}"></div>
+ <div style="grid-column:1/-1"><label>Status</label><select name="status"><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option></select></div>
+ <div style="grid-column:1/-1;display:flex;gap:10px;margin-top:8px">
+ <button type="submit" id="saveTradeEditBtn" style="flex:1">SAVE CHANGES</button>
+ <button type="button" id="cancelTradeEditBtn" style="flex:1;background:#444">CANCEL</button>
+ </div></form>`;
+ overlay.appendChild(panel);
+ document.body.appendChild(overlay);
+ const form=panel.querySelector("#tradeEditForm");
+ form.elements.status.value=String(trade.status||"OPEN").toUpperCase();
+ panel.querySelector("#cancelTradeEditBtn").addEventListener("click",()=>overlay.remove());
+ form.addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  const f=form.elements;
+  const lots=Number(f.lot_size.value),entry=Number(f.entry_price.value);
+  const sl=f.stop_loss.value.trim()===""?null:Number(f.stop_loss.value);
+  const tp=f.take_profit.value.trim()===""?null:Number(f.take_profit.value);
+  const exit=f.exit_price.value.trim()===""?null:Number(f.exit_price.value);
+  const pl=Number(f.profit_loss.value);
+  const status=f.status.value;
+  if(!Number.isFinite(lots)||lots<=0||!Number.isFinite(entry)||entry<=0||
+     (sl!==null&&(!Number.isFinite(sl)||sl<=0))||
+     (tp!==null&&(!Number.isFinite(tp)||tp<=0))||
+     (exit!==null&&(!Number.isFinite(exit)||exit<=0))||!Number.isFinite(pl)){
+   showMessage("Please enter valid numeric values. SL, TP and Exit Price can be blank.",true);return;
+  }
+  const save=panel.querySelector("#saveTradeEditBtn");
+  save.disabled=true;save.textContent="SAVING...";
+  const update={
+   lot_size:lots,entry_price:entry,stop_loss:sl,take_profit:tp,
+   exit_price:exit,profit_loss:pl,status,
+   closed_at:status==="CLOSED"?(trade.closed_at||new Date().toISOString()):null
+  };
+  const {error}=await supabaseClient.from("trade_history").update(update).eq("id",trade.id);
+  if(error){save.disabled=false;save.textContent="SAVE CHANGES";showMessage("Trade update failed: "+error.message,true);return;}
+  overlay.remove();
+  showMessage("Trade record updated successfully.");
+  await loadTrades();
+ });
 }
 
 /* REFRESH / LOGOUT */
