@@ -478,7 +478,60 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
  window.location.replace("index.html#login");
 });
 updateRRPreview();
-startDashboard();
+
+startDashboard().then(() => {
+    if (!currentUser || isAdmin) return;
+
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    panel.id = "traderSecurityTest";
+
+    panel.innerHTML = `
+        <h2>🔐 ACCOUNT SECURITY TEST</h2>
+        <p class="notice">
+            This test checks whether a Trader can access the Admin payout review function.
+            No real payout will be changed.
+        </p>
+        <button type="button" id="runSecurityTest">
+            TEST ADMIN SECURITY
+        </button>
+        <p id="securityTestResult" style="margin-top:15px;color:#d6ad52"></p>
+    `;
+
+    document.querySelector("main").appendChild(panel);
+
+    document.getElementById("runSecurityTest").addEventListener("click", async function () {
+        const button = this;
+        const result = document.getElementById("securityTestResult");
+
+        button.disabled = true;
+        button.textContent = "TESTING...";
+        result.textContent = "Checking database permissions...";
+
+        const { error } = await supabaseClient.rpc("admin_review_payout", {
+            p_request_id: "00000000-0000-0000-0000-000000000000",
+            p_new_status: "Approved",
+            p_admin_note: "Security test"
+        });
+
+        button.disabled = false;
+        button.textContent = "TEST ADMIN SECURITY";
+
+        if (error && error.message.includes("Admin access required")) {
+            result.style.color = "#72e49c";
+            result.textContent = "PASS: Trader cannot access Admin payout review.";
+            showMessage("Security test passed.");
+        } else if (error) {
+            result.style.color = "#ff8585";
+            result.textContent = "TEST RESULT: " + error.message;
+            showMessage("Security test needs investigation.", true);
+        } else {
+            result.style.color = "#ff8585";
+            result.textContent = "FAIL: RPC unexpectedly succeeded. Investigate immediately.";
+            showMessage("Security test failed.", true);
+        }
+    });
+});
 </script>
 </body>
 </html>
