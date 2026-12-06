@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LION FUNDED | Purchase Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#090909;color:#fff;padding:20px}
+.container{max-width:600px;margin:30px auto}
+.logo{text-align:center;color:#e5b52b;font-size:28px;font-weight:bold;margin-bottom:8px}
+.subtitle{text-align:center;color:#aaa;margin-bottom:25px}
+.card{background:#171717;border:1px solid #333;border-radius:14px;padding:22px}
+h2{font-size:21px;margin-bottom:20px}
+label{display:block;margin:16px 0 8px;color:#ddd;font-size:14px}
+select,input{width:100%;padding:14px;background:#222;color:white;border:1px solid #444;border-radius:8px;font-size:15px}
+.price{margin-top:20px;background:#242014;border:1px solid #8c6b18;padding:18px;border-radius:10px;text-align:center}
+.price small{color:#ccc}
+.price h1{color:#e5b52b;font-size:34px;margin-top:8px}
+button{width:100%;padding:15px;margin-top:20px;background:#e5b52b;color:#111;font-weight:bold;font-size:16px;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.5}
+.message{margin-top:16px;padding:12px;border-radius:8px;display:none;line-height:1.5}
+.success{display:block;background:#12351d;color:#9ff0ae}
+.error{display:block;background:#431919;color:#ffaaaa}
+.note{color:#aaa;font-size:12px;line-height:1.5;margin-top:18px}
+a{color:#e5b52b}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">🦁 LION FUNDED</div>
+<div class="subtitle">Choose Your Trading Account</div>
+
+<div class="card">
+<h2>Purchase Account</h2>
+
+<div id="loginStatus">Checking login...</div>
+
+<form id="purchaseForm">
+<label>Choose Program</label>
+<select id="program" required>
+<option value="Instant Funding">Instant Funding</option>
+<option value="Challenge 1-Step">Challenge 1-Step</option>
+<option value="Challenge 2-Step">Challenge 2-Step</option>
+</select>
+
+<label>Account Size</label>
+<select id="accountSize" required></select>
+
+<div class="price">
+<small>Account Purchase Price</small>
+<h1 id="price">$19</h1>
+</div>
+
+<label>Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select payment method</option>
+<option value="eSewa">eSewa</option>
+<option value="Khalti">Khalti</option>
+<option value="Bank Transfer">Bank Transfer</option>
+<option value="Other">Other</option>
+</select>
+
+<label>Transaction Reference</label>
+<input id="reference" placeholder="Enter transaction ID" required>
+
+<label>Payment Proof URL (optional)</label>
+<input id="proof" type="url" placeholder="Paste payment screenshot link">
+
+<button type="submit" id="submitBtn">SUBMIT PURCHASE REQUEST</button>
+</form>
+
+<div id="message" class="message"></div>
+
+<p class="note">
+Your request will remain Pending until an administrator verifies your payment.
+Submitting this form does not automatically activate your trading account.
+<br><br>
+<a href="dashboard.html">Back to Dashboard</a>
+</p>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://kqbrosfaktwmxtjzgcfz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const prices = {
+"Instant Funding":{
+2500:19,5000:49,8000:69,10000:89,
+15000:109,25000:149,50000:299,100000:499
+},
+"Challenge 1-Step":{
+5000:34,10000:59,15000:89,
+25000:129,50000:219,100000:349
+},
+"Challenge 2-Step":{
+5000:29,10000:49,15000:69,
+25000:99,50000:179,100000:299
+}
+};
+
+const program = document.getElementById("program");
+const size = document.getElementById("accountSize");
+const price = document.getElementById("price");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+let loggedIn = false;
+
+async function checkLogin(){
+ const {data,error} = await db.auth.getUser();
+
+ if(error || !data.user){
+   document.getElementById("loginStatus").innerHTML =
+   'Please <a href="index.html">login first</a> before purchasing.';
+   submitBtn.disabled = true;
+   return;
+ }
+
+ loggedIn = true;
+ document.getElementById("loginStatus").innerHTML =
+ '<span style="color:#9ff0ae">✓ Logged in successfully</span>';
+}
+
+function updateSizes(){
+ const selected = program.value;
+ size.innerHTML = "";
+
+ Object.keys(prices[selected]).forEach(amount=>{
+   const option = document.createElement("option");
+   option.value = amount;
+   option.textContent = "$" + Number(amount).toLocaleString();
+   size.appendChild(option);
+ });
+
+ updatePrice();
+}
+
+function updatePrice(){
+ const amount = Number(size.value);
+ const cost = prices[program.value][amount];
+ price.textContent = "$" + cost;
+}
+
+program.addEventListener("change",updateSizes);
+size.addEventListener("change",updatePrice);
+
+document.getElementById("purchaseForm").addEventListener("submit",async(e)=>{
+ e.preventDefault();
+
+ if(!loggedIn){
+   message.className="message error";
+   message.textContent="Please login first.";
+   return;
+ }
+
+ submitBtn.disabled=true;
+ submitBtn.textContent="SUBMITTING...";
+
+ message.className="message";
+ message.textContent="";
+
+ const {data,error} = await db.rpc("create_purchase_request",{
+   p_program:program.value,
+   p_account_size:Number(size.value),
+   p_payment_method:document.getElementById("paymentMethod").value,
+   p_payment_reference:document.getElementById("reference").value.trim(),
+   p_payment_proof:document.getElementById("proof").value.trim() || null
+ });
+
+ if(error){
+   message.className="message error";
+   message.textContent="Request failed: "+error.message;
+ }else{
+   message.className="message success";
+   message.textContent="Purchase request submitted successfully! Request ID: "+data;
+   document.getElementById("purchaseForm").reset();
+   updateSizes();
+ }
+
+ submitBtn.disabled=false;
+ submitBtn.textContent="SUBMIT PURCHASE REQUEST";
+});
+
+updateSizes();
+checkLogin();
+</script>
+</body>
+</html>
