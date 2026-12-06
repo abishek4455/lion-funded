@@ -764,7 +764,116 @@ async function reviewPayout(e){
  await loadPayouts();
 }
 
-/* PURCHASES AND PAYMENT HISTORY */
+ /* ADMIN PURCHASE APPROVAL */
+async function loadPendingPurchases(){
+ const container=document.getElementById("pendingPurchasesList");
+ if(!container)return;
+ if(!isAdmin){container.innerHTML="";return;}
+
+ container.innerHTML='<p class="notice">Loading pending requests...</p>';
+
+ const {data,error}=await supabaseClient
+  .from("purchase_requests")
+  .select("*")
+  .eq("status","Pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.innerHTML='<p class="notice">Could not load pending requests.</p>';
+  showMessage("Purchase approval loading error: "+error.message,true);
+  return;
+ }
+
+ if(!data||data.length===0){
+  container.innerHTML='<p class="notice">No pending purchase requests.</p>';
+  return;
+ }
+
+ container.innerHTML=data.map(x=>{
+  const proof=String(x.payment_proof||"").trim();
+  const validProof=/^https?:\/\//i.test(proof);
+  const proofLink=validProof
+   ?`<a href="${safeText(proof)}" target="_blank" rel="noopener noreferrer" style="color:#d6ad52">VIEW PAYMENT PROOF</a>`
+   :"No proof link submitted";
+
+  return `<div class="purchase-card">
+   <h3>${safeText(x.program||"Purchase Request")} — ${money(x.account_size)}</h3>
+   <p><strong>Request ID:</strong> ${safeText(x.id)}</p>
+   <p><strong>Trader UID:</strong> ${safeText(x.user_id)}</p>
+   <p><strong>Price:</strong> ${money(x.price)}</p>
+   <p><strong>Payment Method:</strong> ${safeText(x.payment_method||"Not provided")}</p>
+   <p><strong>Transaction Reference:</strong> ${safeText(x.payment_reference||"Not provided")}</p>
+   <p><strong>Payment Proof:</strong> ${proofLink}</p>
+   <p><strong>Submitted:</strong> ${safeText(formatDate(x.created_at))}</p>
+   <label>Admin Note / Rejection Reason</label>
+   <textarea class="purchase-admin-note" placeholder="Enter payment verification note or rejection reason...">${safeText(x.admin_note||"")}</textarea>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" class="purchase-approve" data-id="${safeText(x.id)}" data-decision="Approved">APPROVE</button>
+    <button type="button" class="purchase-reject" data-id="${safeText(x.id)}" data-decision="Rejected">REJECT</button>
+   </div>
+  </div>`;
+ }).join("");
+
+ container.querySelectorAll(".purchase-approve,.purchase-reject")
+  .forEach(b=>b.addEventListener("click",reviewPurchase));
+}
+
+async function reviewPurchase(e){
+ if(!isAdmin){
+  showMessage("Admin permission required.",true);
+  return;
+ }
+
+ const b=e.currentTarget;
+ const card=b.closest(".purchase-card");
+ const id=b.dataset.id;
+ const decision=b.dataset.decision;
+ const note=card.querySelector(".purchase-admin-note").value.trim();
+
+ if(!["Approved","Rejected"].includes(decision))return;
+
+ if(decision==="Rejected"&&!note){
+  showMessage("Please enter a rejection reason.",true);
+  card.querySelector(".purchase-admin-note").focus();
+  return;
+ }
+
+ const confirmation=decision==="Approved"
+  ?"Approve this purchase and trigger account creation? Verify the actual payment first."
+  :"Reject this purchase request?";
+
+ if(!confirm(confirmation))return;
+
+ const buttons=card.querySelectorAll("button");
+ buttons.forEach(x=>x.disabled=true);
+ b.textContent="PROCESSING...";
+
+ const {data,error}=await supabaseClient.rpc("admin_review_purchase",{
+  p_purchase_id:id,
+  p_decision:decision,
+  p_admin_note:note||null
+ });
+
+ if(error){
+  buttons.forEach(x=>x.disabled=false);
+  b.textContent=decision==="Approved"?"APPROVE":"REJECT";
+  showMessage("Purchase review failed: "+error.message,true);
+  return;
+ }
+
+ if(data&&data.success===false){
+  buttons.forEach(x=>x.disabled=false);
+  b.textContent=decision==="Approved"?"APPROVE":"REJECT";
+  showMessage(data.message||"Purchase review was not successful.",true);
+  return;
+ }
+
+ showMessage("Purchase request "+decision.toLowerCase()+" successfully.");
+
+ await loadPendingPurchases();
+ await loadPurchases();
+ await loadAccounts();
+}/* PURCHASES AND PAYMENT HISTORY */
 async function loadPurchases(){
  const p=document.getElementById("purchasesTable");
  const h=document.getElementById("paymentHistoryTable");
