@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LION FUNDED | Trader Portal</title>
- <meta name="description" content="Access your LION FUNDED trader dashboard to monitor simulated trading accounts, balances, equity, trade history and risk limits.">
+<meta name="description" content="Access your LION FUNDED trader dashboard to monitor simulated trading accounts, purchases, payments, balances, trade history and risk limits.">
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -59,11 +58,14 @@ th{color:#d6ad52}
 .action-btn{margin:2px;padding:7px 9px;font-size:11px}
 .danger-btn{background:#7b2929;color:#fff}
 .rr-preview{background:#0b0b0b;border:1px solid #6b5428;border-radius:7px;padding:12px;margin:0 0 15px;color:#d6ad52;font-size:13px;line-height:1.6}
+.buy-link{display:inline-block;background:#c49a42;color:#111;padding:12px 20px;border-radius:5px;text-decoration:none;font-weight:bold}
+.buy-link:hover{background:#e0bd6e}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:600px){header{padding:15px;gap:10px}main{margin-top:25px}.panel{padding:16px}}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">🦁 LION FUNDED</div>
 <button class="logout" id="logoutBtn">LOG OUT</button>
@@ -80,6 +82,7 @@ footer{text-align:center;color:#777;padding:25px}
  <div class="stat"><small>Account Status</small><h2 id="portalStatus">Loading</h2></div>
 </section>
 
+<!-- ADMIN CONTROL -->
 <section class="panel hidden" id="adminPanel">
 <h2>🛡️ ADMIN CONTROL PANEL</h2>
 <p class="notice">Assign an account using the trader's Supabase User UID. Never share admin credentials.</p>
@@ -96,6 +99,7 @@ footer{text-align:center;color:#777;padding:25px}
 </form>
 </section>
 
+<!-- REGISTERED TRADERS -->
 <section class="panel hidden" id="tradersPanel">
 <h2>👥 REGISTERED TRADERS</h2>
 <p class="notice">Registered users and profile details.</p>
@@ -109,6 +113,7 @@ footer{text-align:center;color:#777;padding:25px}
 </div>
 </section>
 
+<!-- TRADER PROFILE -->
 <section class="panel hidden" id="traderProfilePanel">
 <h2>👤 TRADER PROFILE</h2>
 <div class="profile-grid">
@@ -129,6 +134,7 @@ footer{text-align:center;color:#777;padding:25px}
 <button type="button" id="closeProfileBtn" style="margin-top:18px">CLOSE PROFILE</button>
 </section>
 
+<!-- TRADING ACCOUNTS -->
 <section class="panel">
 <h2 id="accountsHeading">MY TRADING ACCOUNTS</h2>
 <div class="tablewrap">
@@ -139,6 +145,44 @@ footer{text-align:center;color:#777;padding:25px}
 </div>
 </section>
 
+<!-- BUY CHALLENGE -->
+<section class="panel" id="buyChallengePanel">
+<h2>🦁 BUY A TRADING ACCOUNT</h2>
+<p class="notice">Choose your funding program and account size.</p>
+<a href="purchase.html" class="buy-link">BUY CHALLENGE / INSTANT FUNDING</a>
+</section>
+
+<!-- MY PURCHASES -->
+<section class="panel" id="myPurchasesPanel">
+<h2 id="purchasesHeading">🛒 MY PURCHASES</h2>
+<p class="notice">Track your account purchase requests and approval status.</p>
+<button type="button" class="secondary-btn" id="refreshPurchasesBtn">REFRESH PURCHASES</button>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>Date</th><th>Program</th><th>Account Size</th><th>Price</th><th>Status</th><th>Admin Note</th></tr>
+</thead>
+<tbody id="purchasesTable"><tr><td colspan="6">Loading purchases...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<!-- PAYMENT HISTORY -->
+<section class="panel" id="paymentHistoryPanel">
+<h2>💳 PAYMENT HISTORY</h2>
+<p class="notice">View submitted payment references, payment methods and purchase request status.</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>Date</th><th>Transaction Reference</th><th>Payment Method</th><th>Amount</th><th>Payment Proof</th><th>Status</th></tr>
+</thead>
+<tbody id="paymentHistoryTable"><tr><td colspan="6">Loading payment history...</td></tr></tbody>
+</table>
+</div>
+<p class="small-note">Payment records show submitted purchase information. They do not independently confirm that money has been received.</p>
+</section>
+
+<!-- TRADE HISTORY -->
 <section class="panel" id="tradeHistoryPanel">
 <h2 id="tradeHeading">📈 MY TRADE HISTORY</h2>
 <p class="notice">Trade records stored in LION FUNDED database. These are not live MT5 trades.</p>
@@ -186,6 +230,7 @@ footer{text-align:center;color:#777;padding:25px}
 </div>
 </section>
 
+<!-- RISK MANAGEMENT -->
 <section class="panel" id="riskPanel">
 <h2>🛡️ RISK MANAGEMENT</h2>
 <p class="notice">Monitor daily and maximum static drawdown for your selected account.</p>
@@ -201,6 +246,7 @@ Daily Reset Target: 00:00 UTC<br><br>
 </div>
 </section>
 
+<!-- PAYOUT REQUEST -->
 <section class="panel" id="payoutRequestPanel">
 <h2>💰 REQUEST A PAYOUT</h2>
 <p class="notice">Submit a payout request for an account. Requests are subject to manual review.</p>
@@ -214,6 +260,7 @@ Daily Reset Target: 00:00 UTC<br><br>
 </form>
 </section>
 
+<!-- PAYOUT HISTORY -->
 <section class="panel" id="payoutHistoryPanel">
 <h2 id="payoutHeading">📜 MY PAYOUT REQUESTS</h2>
 <button type="button" class="secondary-btn" id="refreshPayoutsBtn">REFRESH PAYOUTS</button>
@@ -234,6 +281,7 @@ Daily Reset Target: 00:00 UTC<br><br>
 const SUPABASE_URL="https://kqbrosfaktwmxtjzgcfz.supabase.co";
 const SUPABASE_KEY="sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser=null,isAdmin=false,registeredTraders=[],currentAccounts=[],allTrades=[];
 const message=document.getElementById("message");
 
@@ -260,12 +308,14 @@ function toLocalInput(v){
  return new Date(d.getTime()-offset*60000).toISOString().slice(0,16);
 }
 
+/* START DASHBOARD */
 async function startDashboard(){
  const {data,error}=await supabaseClient.auth.getSession();
  if(error||!data.session){
   window.location.replace("index.html#login");
   return;
  }
+
  currentUser=data.session.user;
  document.getElementById("userEmail").textContent=currentUser.email||"Trader";
 
@@ -276,6 +326,7 @@ async function startDashboard(){
   ["adminPanel","tradersPanel"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
   document.getElementById("accountsHeading").textContent="ALL TRADING ACCOUNTS";
   document.getElementById("payoutHeading").textContent="🛡️ ALL PAYOUT REQUESTS";
+  document.getElementById("purchasesHeading").textContent="🛡️ ALL PURCHASE REQUESTS";
   document.getElementById("tradeHeading").textContent="📈 ALL TRADERS' TRADE HISTORY";
   document.getElementById("payoutRequestPanel").classList.add("hidden");
   document.getElementById("riskPanel").classList.add("hidden");
@@ -283,9 +334,11 @@ async function startDashboard(){
   document.querySelectorAll(".adminColumn,.payoutAdminColumn,.tradeAdminColumn").forEach(e=>e.classList.remove("hidden"));
   await loadTraders();
  }
+
  await loadAccounts();
  await loadPayouts();
  await loadTrades();
+ await loadPurchases();
 }
 
 /* TRADERS */
@@ -293,12 +346,14 @@ async function loadTraders(){
  if(!isAdmin)return;
  const t=document.getElementById("tradersTable");
  t.innerHTML='<tr><td colspan="7">Loading...</td></tr>';
+
  const {data,error}=await supabaseClient.rpc("admin_list_traders");
  if(error){
   t.innerHTML='<tr><td colspan="7">Could not load traders.</td></tr>';
   showMessage("Trader list error: "+error.message,true);
   return;
  }
+
  registeredTraders=data||[];
  renderTraders();
  showMessage(registeredTraders.length+" registered trader(s) loaded.");
@@ -307,21 +362,33 @@ function renderTraders(){
  const t=document.getElementById("tradersTable");
  const s=document.getElementById("traderSearch").value.trim().toLowerCase();
  const f=registeredTraders.filter(x=>[x.full_name,x.email,x.user_id,x.phone,x.country].join(" ").toLowerCase().includes(s));
+
  if(!f.length){
   t.innerHTML='<tr><td colspan="7">No registered traders found.</td></tr>';
   return;
  }
- t.innerHTML=f.map((x,i)=>`<tr><td>${safeText(x.full_name||"Not provided")}</td><td>${safeText(x.email||"Not provided")}</td><td>${safeText(x.user_id)}</td><td>${safeText(x.phone||"Not provided")}</td><td>${safeText(x.country||"Not provided")}</td><td>${safeText(formatDate(x.created_at))}</td><td><button class="profile-btn" data-i="${i}">VIEW PROFILE</button> <button class="use-trader-btn" data-uid="${safeText(x.user_id)}">USE UID</button></td></tr>`).join("");
+
+ t.innerHTML=f.map((x,i)=>`<tr>
+ <td>${safeText(x.full_name||"Not provided")}</td>
+ <td>${safeText(x.email||"Not provided")}</td>
+ <td>${safeText(x.user_id)}</td>
+ <td>${safeText(x.phone||"Not provided")}</td>
+ <td>${safeText(x.country||"Not provided")}</td>
+ <td>${safeText(formatDate(x.created_at))}</td>
+ <td><button class="profile-btn" data-i="${i}">VIEW PROFILE</button> <button class="use-trader-btn" data-uid="${safeText(x.user_id)}">USE UID</button></td>
+ </tr>`).join("");
 
  t.querySelectorAll(".use-trader-btn").forEach(b=>b.addEventListener("click",()=>{
   document.getElementById("traderUid").value=b.dataset.uid;
   document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
   showMessage("Trader UID added.");
  }));
+
  t.querySelectorAll(".profile-btn").forEach(b=>b.addEventListener("click",()=>openTraderProfile(f[Number(b.dataset.i)])));
 }
 async function openTraderProfile(x){
  if(!isAdmin)return;
+
  [["profileName",x.full_name],["profileEmail",x.email],["profilePhone",x.phone],["profileCountry",x.country],["profileUid",x.user_id],["profileDate",formatDate(x.created_at)]].forEach(([id,v])=>document.getElementById(id).textContent=v||"Not provided");
 
  const p=document.getElementById("traderProfilePanel");
@@ -330,19 +397,30 @@ async function openTraderProfile(x){
  t.innerHTML='<tr><td colspan="12">Loading...</td></tr>';
  p.scrollIntoView({behavior:"smooth"});
 
- const {data,error}=await supabaseClient.from("trading_accounts").select("account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_equity,daily_loss_limit,max_loss_limit").eq("user_id",x.user_id).order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("trading_accounts")
+ .select("account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_equity,daily_loss_limit,max_loss_limit")
+ .eq("user_id",x.user_id).order("created_at",{ascending:false});
+
  if(error){
-  t.innerHTML='<tr><td colspan="10">Could not load accounts.</td></tr>';
+  t.innerHTML='<tr><td colspan="12">Could not load accounts.</td></tr>';
   showMessage(error.message,true);
   return;
  }
  if(!data?.length){
-  t.innerHTML='<tr><td colspan="10">No trading accounts assigned.</td></tr>';
+  t.innerHTML='<tr><td colspan="12">No trading accounts assigned.</td></tr>';
   return;
  }
+
  t.innerHTML=data.map(a=>{
   const m=getRiskMetrics(a);
-  return `<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td>${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td><td>${money(m.equity)}</td><td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td><td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td></tr>`;
+  return `<tr>
+  <td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td>
+  <td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td>
+  <td>${safeText(a.status)}</td><td>${money(a.initial_balance)}</td>
+  <td>${money(a.current_balance)}</td><td>${money(m.equity)}</td>
+  <td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td>
+  <td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td>
+  </tr>`;
  }).join("");
 }
 document.getElementById("closeProfileBtn").addEventListener("click",()=>{
@@ -350,7 +428,7 @@ document.getElementById("closeProfileBtn").addEventListener("click",()=>{
  document.getElementById("tradersPanel").scrollIntoView({behavior:"smooth"});
 });
 
-/* SHARED EQUITY / DRAWDOWN DISPLAY METRICS */
+/* RISK METRICS */
 function getRiskMetrics(a){
  const initial=Number(a.initial_balance??a.account_size??0);
  const balance=Number(a.current_balance??0);
@@ -363,6 +441,7 @@ function getRiskMetrics(a){
  const maxUsed=Math.max(0,initial-equity);
  const dailyFloor=dailyStart-dailyLimit;
  const maxFloor=initial-maxLimit;
+
  let riskStatus=a.status||"UNKNOWN",riskClass="status";
 
  if(a.status==="Breached"||equity<=dailyFloor||equity<=maxFloor){
@@ -378,12 +457,16 @@ function getRiskMetrics(a){
   riskStatus="SAFE";
   riskClass="risk-safe";
  }
+
  return {equity,floating,dailyUsed,maxUsed,riskStatus,riskClass,dailyStart,dailyLimit,maxLimit,initial,balance};
 }
 
 /* ACCOUNTS */
 async function loadAccounts(){
- let q=supabaseClient.from("trading_accounts").select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_balance,daily_start_equity,daily_loss_limit,max_loss_limit,daily_reset_at,breach_reason,created_at").order("created_at",{ascending:false});
+ let q=supabaseClient.from("trading_accounts")
+ .select("id,user_id,account_number,account_size,program,platform,status,initial_balance,current_balance,current_equity,floating_profit_loss,daily_start_balance,daily_start_equity,daily_loss_limit,max_loss_limit,daily_reset_at,breach_reason,created_at")
+ .order("created_at",{ascending:false});
+
  if(!isAdmin)q=q.eq("user_id",currentUser.id);
 
  const {data,error}=await q;
@@ -409,9 +492,23 @@ async function loadAccounts(){
 
  document.getElementById("accountsTable").innerHTML=currentAccounts.map(a=>{
   const m=getRiskMetrics(a);
-  const controls=isAdmin?`<td><select class="row-select status-input"><option ${a.status==="Pending"?"selected":""}>Pending</option><option ${a.status==="Active"?"selected":""}>Active</option><option ${a.status==="Suspended"?"selected":""}>Suspended</option><option ${a.status==="Breached"?"selected":""}>Breached</option></select></td><td><input class="row-input balance-input" type="number" min="0" step=".01" value="${Number(a.current_balance||0)}"></td><td><button class="update-btn" data-num="${safeText(a.account_number)}">UPDATE</button></td>`:"";
+  const controls=isAdmin?`<td><select class="row-select status-input">
+  <option ${a.status==="Pending"?"selected":""}>Pending</option>
+  <option ${a.status==="Active"?"selected":""}>Active</option>
+  <option ${a.status==="Suspended"?"selected":""}>Suspended</option>
+  <option ${a.status==="Breached"?"selected":""}>Breached</option>
+  </select></td>
+  <td><input class="row-input balance-input" type="number" min="0" step=".01" value="${Number(a.current_balance||0)}"></td>
+  <td><button class="update-btn" data-num="${safeText(a.account_number)}">UPDATE</button></td>`:"";
 
-  return `<tr><td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td><td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td><td class="status">${safeText(a.status)}</td><td>${money(a.initial_balance)}</td><td>${money(a.current_balance)}</td><td>${money(m.equity)}</td><td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td><td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td>${controls}</tr>`;
+  return `<tr>
+  <td>${safeText(a.account_number)}</td><td>${money(a.account_size)}</td>
+  <td>${safeText(a.program)}</td><td>${safeText(a.platform)}</td>
+  <td class="status">${safeText(a.status)}</td><td>${money(a.initial_balance)}</td>
+  <td>${money(a.current_balance)}</td><td>${money(m.equity)}</td>
+  <td>${money(m.floating)}</td><td>${money(m.dailyUsed)}</td>
+  <td>${money(m.maxUsed)}</td><td class="${m.riskClass}">${safeText(m.riskStatus)}</td>${controls}
+  </tr>`;
  }).join("");
 
  if(isAdmin)document.querySelectorAll(".update-btn").forEach(b=>b.addEventListener("click",updateAccount));
@@ -419,18 +516,23 @@ async function loadAccounts(){
 }
 async function updateAccount(e){
  if(!isAdmin)return;
+
  const b=e.currentTarget,r=b.closest("tr");
  const status=r.querySelector(".status-input").value;
  const balance=Number(r.querySelector(".balance-input").value);
+
  if(!Number.isFinite(balance)||balance<0){
   showMessage("Enter a valid balance.",true);
   return;
  }
  if(!confirm("Update "+b.dataset.num+"?"))return;
- b.disabled=true;
 
- const {data,error}=await supabaseClient.rpc("admin_update_trading_account",{p_account_number:b.dataset.num,p_status:status,p_current_balance:balance});
+ b.disabled=true;
+ const {data,error}=await supabaseClient.rpc("admin_update_trading_account",{
+  p_account_number:b.dataset.num,p_status:status,p_current_balance:balance
+ });
  b.disabled=false;
+
  if(error||!data?.success){
   showMessage("Account update failed: "+(error?.message||"Not confirmed"),true);
   return;
@@ -439,16 +541,19 @@ async function updateAccount(e){
  await loadAccounts();
 }
 
-/* RISK */
+/* RISK PANEL */
 function updateRiskAccountOptions(){
  if(isAdmin)return;
+
  const s=document.getElementById("riskAccount");
  const old=s.value;
+
  if(!currentAccounts.length){
   s.innerHTML='<option value="">No accounts available</option>';
   document.getElementById("riskDetails").textContent="No accounts assigned.";
   return;
  }
+
  s.innerHTML=currentAccounts.map(a=>`<option value="${safeText(a.id)}">${safeText(a.account_number)} — ${safeText(a.status)}</option>`).join("");
  if(currentAccounts.some(a=>a.id===old))s.value=old;
  renderRiskDetails();
@@ -456,6 +561,7 @@ function updateRiskAccountOptions(){
 function renderRiskDetails(){
  const a=currentAccounts.find(x=>x.id===document.getElementById("riskAccount").value);
  const c=document.getElementById("riskDetails");
+
  if(!a){
   c.innerHTML='<p class="notice">Select an account to view risk details.</p>';
   return;
@@ -472,20 +578,41 @@ function renderRiskDetails(){
  const warning=m.riskStatus==="WARNING";
  const cls=breached?"risk-breached":warning?"risk-warning":"risk-safe";
 
- c.innerHTML=`<span class="risk-state ${cls}">${safeText(m.riskStatus)}</span><p class="notice">${breached?(a.breach_reason?safeText(a.breach_reason):"A drawdown threshold has been reached."):warning?"Remaining drawdown allowance is low.":"Within displayed risk limits."}</p>
- <div class="risk-grid"><div class="risk-card"><small>Current Balance</small><h2>${money(m.balance)}</h2></div><div class="risk-card"><small>Current Equity</small><h2>${money(m.equity)}</h2></div><div class="risk-card"><small>Floating P/L</small><h2>${money(m.floating)}</h2></div><div class="risk-card"><small>Daily Starting Equity</small><h2>${money(m.dailyStart)}</h2></div><div class="risk-card"><small>Initial Balance</small><h2>${money(m.initial)}</h2></div></div>
- <div class="risk-grid"><div class="risk-card"><small>Daily Loss Limit — 4%</small><h2>${money(m.dailyLimit)}</h2><p class="notice">Threshold: ${money(dailyFloor)}</p><div class="progress"><div class="progress-fill" style="width:${dailyPct}%"></div></div><p class="notice">Used: ${money(m.dailyUsed)} | Remaining: ${money(dailyRemaining)}</p></div>
- <div class="risk-card"><small>Maximum Static Loss — 7%</small><h2>${money(m.maxLimit)}</h2><p class="notice">Threshold: ${money(maxFloor)}</p><div class="progress"><div class="progress-fill" style="width:${maxPct}%"></div></div><p class="notice">Used: ${money(m.maxUsed)} | Remaining: ${money(maxRemaining)}</p></div></div>
- <div class="risk-info">Account: ${safeText(a.account_number)}<br>Account Status: ${safeText(a.status)}<br>Risk Status: ${safeText(m.riskStatus)}<br>Stored reset timestamp: ${safeText(formatDate(a.daily_reset_at))}<br><br>Equity and Floating P/L are database values. They are not live MT5 values until a verified MT5 integration sends updates.</div>`;
+ c.innerHTML=`<span class="risk-state ${cls}">${safeText(m.riskStatus)}</span>
+ <p class="notice">${breached?(a.breach_reason?safeText(a.breach_reason):"A drawdown threshold has been reached."):warning?"Remaining drawdown allowance is low.":"Within displayed risk limits."}</p>
+ <div class="risk-grid">
+ <div class="risk-card"><small>Current Balance</small><h2>${money(m.balance)}</h2></div>
+ <div class="risk-card"><small>Current Equity</small><h2>${money(m.equity)}</h2></div>
+ <div class="risk-card"><small>Floating P/L</small><h2>${money(m.floating)}</h2></div>
+ <div class="risk-card"><small>Daily Starting Equity</small><h2>${money(m.dailyStart)}</h2></div>
+ <div class="risk-card"><small>Initial Balance</small><h2>${money(m.initial)}</h2></div>
+ </div>
+ <div class="risk-grid">
+ <div class="risk-card"><small>Daily Loss Limit — 4%</small><h2>${money(m.dailyLimit)}</h2>
+ <p class="notice">Threshold: ${money(dailyFloor)}</p>
+ <div class="progress"><div class="progress-fill" style="width:${dailyPct}%"></div></div>
+ <p class="notice">Used: ${money(m.dailyUsed)} | Remaining: ${money(dailyRemaining)}</p></div>
+ <div class="risk-card"><small>Maximum Static Loss — 7%</small><h2>${money(m.maxLimit)}</h2>
+ <p class="notice">Threshold: ${money(maxFloor)}</p>
+ <div class="progress"><div class="progress-fill" style="width:${maxPct}%"></div></div>
+ <p class="notice">Used: ${money(m.maxUsed)} | Remaining: ${money(maxRemaining)}</p></div>
+ </div>
+ <div class="risk-info">Account: ${safeText(a.account_number)}<br>
+ Account Status: ${safeText(a.status)}<br>
+ Risk Status: ${safeText(m.riskStatus)}<br>
+ Stored reset timestamp: ${safeText(formatDate(a.daily_reset_at))}<br><br>
+ Equity and Floating P/L are database values. They are not live MT5 values until a verified MT5 integration sends updates.</div>`;
 }
 document.getElementById("riskAccount").addEventListener("change",renderRiskDetails);
 
-/* PAYOUT */
+/* PAYOUT ACCOUNT OPTIONS */
 function updatePayoutAccountOptions(){
  const s=document.getElementById("payoutAccount");
  const active=currentAccounts.filter(a=>a.status==="Active");
  s.innerHTML=active.length?'<option value="">Select an active account</option>'+active.map(a=>`<option value="${safeText(a.id)}">${safeText(a.account_number)} — ${money(a.account_size)}</option>`).join(""):'<option value="">No active accounts available</option>';
 }
+
+/* PAYOUT REQUEST */
 document.getElementById("payoutForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!currentUser||isAdmin)return;
@@ -502,7 +629,9 @@ document.getElementById("payoutForm").addEventListener("submit",async e=>{
 
  const b=document.getElementById("payoutSubmitBtn");
  b.disabled=true;
- const {error}=await supabaseClient.from("payout_requests").insert({user_id:currentUser.id,trading_account_id:a.id,requested_amount:amount});
+ const {error}=await supabaseClient.from("payout_requests").insert({
+  user_id:currentUser.id,trading_account_id:a.id,requested_amount:amount
+ });
  b.disabled=false;
 
  if(error){
@@ -513,11 +642,16 @@ document.getElementById("payoutForm").addEventListener("submit",async e=>{
  showMessage("Payout request submitted.");
  await loadPayouts();
 });
+
+/* PAYOUT HISTORY */
 async function loadPayouts(){
  const t=document.getElementById("payoutsTable");
  t.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
 
- const {data,error}=await supabaseClient.from("payout_requests").select("id,user_id,trading_account_id,requested_amount,status,admin_note,created_at").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("payout_requests")
+ .select("id,user_id,trading_account_id,requested_amount,status,admin_note,created_at")
+ .order("created_at",{ascending:false});
+
  if(error){
   t.innerHTML='<tr><td colspan="6">Could not load payout requests.</td></tr>';
   showMessage("Payout loading error: "+error.message,true);
@@ -530,19 +664,27 @@ async function loadPayouts(){
 
  t.innerHTML=data.map(x=>{
   const a=currentAccounts.find(z=>z.id===x.trading_account_id);
-  const controls=isAdmin&&x.status==="Pending"?`<td><input class="row-input payout-note-input" placeholder="Admin note" value="${safeText(x.admin_note||"")}"><button type="button" class="approve-payout-btn" data-id="${safeText(x.id)}" data-status="Approved">APPROVE</button> <button type="button" class="reject-payout-btn" data-id="${safeText(x.id)}" data-status="Rejected">REJECT</button></td>`:(isAdmin?'<td>—</td>':'');
-  return `<tr><td>${safeText(formatDate(x.created_at))}</td><td>${safeText(a?.account_number||x.trading_account_id||"Not available")}</td><td>${money(x.requested_amount)}</td><td class="payout-status">${safeText(x.status)}</td><td>${safeText(x.admin_note||"—")}</td>${controls}</tr>`;
+  const controls=isAdmin&&x.status==="Pending"?`<td>
+  <input class="row-input payout-note-input" placeholder="Admin note" value="${safeText(x.admin_note||"")}">
+  <button type="button" class="approve-payout-btn" data-id="${safeText(x.id)}" data-status="Approved">APPROVE</button>
+  <button type="button" class="reject-payout-btn" data-id="${safeText(x.id)}" data-status="Rejected">REJECT</button>
+  </td>`:(isAdmin?'<td>—</td>':'');
+
+  return `<tr>
+  <td>${safeText(formatDate(x.created_at))}</td>
+  <td>${safeText(a?.account_number||x.trading_account_id||"Not available")}</td>
+  <td>${money(x.requested_amount)}</td>
+  <td class="payout-status">${safeText(x.status)}</td>
+  <td>${safeText(x.admin_note||"—")}</td>${controls}
+  </tr>`;
  }).join("");
 
- if(isAdmin){
-  t.querySelectorAll(".approve-payout-btn,.reject-payout-btn").forEach(b=>b.addEventListener("click",reviewPayout));
- }
+ if(isAdmin)t.querySelectorAll(".approve-payout-btn,.reject-payout-btn").forEach(b=>b.addEventListener("click",reviewPayout));
 }
 async function reviewPayout(e){
  if(!isAdmin)return;
 
- const b=e.currentTarget;
- const r=b.closest("tr");
+ const b=e.currentTarget,r=b.closest("tr");
  const status=b.dataset.status;
  const note=r.querySelector(".payout-note-input")?.value.trim()||"";
 
@@ -553,14 +695,78 @@ async function reviewPayout(e){
  const rowButtons=r.querySelectorAll("button");
  rowButtons.forEach(x=>x.disabled=true);
 
- const {error}=await supabaseClient.rpc("admin_review_payout",{p_request_id:b.dataset.id,p_new_status:status,p_admin_note:note||null});
+ const {error}=await supabaseClient.rpc("admin_review_payout",{
+  p_request_id:b.dataset.id,p_new_status:status,p_admin_note:note||null
+ });
+
  if(error){
   rowButtons.forEach(x=>x.disabled=false);
   showMessage("Payout review failed: "+error.message,true);
   return;
  }
+
  showMessage("Payout request "+status.toLowerCase()+" successfully.");
  await loadPayouts();
+}
+
+/* PURCHASES AND PAYMENT HISTORY */
+async function loadPurchases(){
+ const p=document.getElementById("purchasesTable");
+ const h=document.getElementById("paymentHistoryTable");
+
+ p.innerHTML='<tr><td colspan="6">Loading purchases...</td></tr>';
+ h.innerHTML='<tr><td colspan="6">Loading payment history...</td></tr>';
+
+ let q=supabaseClient.from("purchase_requests")
+ .select("*")
+ .order("created_at",{ascending:false});
+
+ if(!isAdmin){
+  q=q.eq("user_id",currentUser.id);
+ }
+
+ const {data,error}=await q;
+
+ if(error){
+  p.innerHTML='<tr><td colspan="6">Could not load purchases.</td></tr>';
+  h.innerHTML='<tr><td colspan="6">Could not load payment history.</td></tr>';
+  showMessage("Purchase history error: "+error.message,true);
+  return;
+ }
+
+ const rows=data||[];
+
+ if(!rows.length){
+  p.innerHTML='<tr><td colspan="6">No purchase requests found.</td></tr>';
+  h.innerHTML='<tr><td colspan="6">No payment history found.</td></tr>';
+  return;
+ }
+
+ p.innerHTML=rows.map(x=>`<tr>
+  <td>${safeText(formatDate(x.created_at))}</td>
+  <td>${safeText(x.program||"—")}</td>
+  <td>${money(x.account_size)}</td>
+  <td>${money(x.price)}</td>
+  <td class="status">${safeText(x.status||"Pending")}</td>
+  <td>${safeText(x.admin_note||"—")}</td>
+ </tr>`).join("");
+
+ h.innerHTML=rows.map(x=>{
+  const proof=String(x.payment_proof||"").trim();
+  const validProof=/^https?:\/\//i.test(proof);
+  const proofCell=validProof
+   ?`<a href="${safeText(proof)}" target="_blank" rel="noopener noreferrer" style="color:#d6ad52">VIEW PROOF</a>`
+   :"—";
+
+  return `<tr>
+   <td>${safeText(formatDate(x.created_at))}</td>
+   <td>${safeText(x.payment_reference||"—")}</td>
+   <td>${safeText(x["payment method"]||"—")}</td>
+   <td>${money(x.price)}</td>
+   <td>${proofCell}</td>
+   <td class="status">${safeText(x.status||"Pending")}</td>
+  </tr>`;
+ }).join("");
 }
 
 /* ASSIGN ACCOUNT */
@@ -595,16 +801,18 @@ document.getElementById("assignForm").addEventListener("submit",async e=>{
 
  const {error}=await supabaseClient.from("trading_accounts").insert(account);
  b.disabled=false;
+
  if(error){
   showMessage("Assignment failed: "+error.message,true);
   return;
  }
+
  e.target.reset();
  showMessage("Account assigned successfully.");
  await loadAccounts();
 });
 
-/* TRADE HISTORY */
+/* TRADE ACCOUNT OPTIONS */
 function updateTradeAccountOptions(){
  const filter=document.getElementById("tradeAccountFilter");
  const form=document.getElementById("tradeFormAccount");
@@ -615,16 +823,22 @@ function updateTradeAccountOptions(){
 
  if(currentAccounts.some(a=>a.id===old))filter.value=old;
 }
+
+/* TRADE HISTORY */
 async function loadTrades(){
  const t=document.getElementById("tradesTable");
  t.innerHTML='<tr><td colspan="15">Loading trade history...</td></tr>';
 
- const {data,error}=await supabaseClient.from("trade_history").select("id,user_id,trading_account_id,symbol,trade_type,lot_size,entry_price,exit_price,stop_loss,take_profit,profit_loss,status,opened_at,closed_at,created_at").order("opened_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("trade_history")
+ .select("id,user_id,trading_account_id,symbol,trade_type,lot_size,entry_price,exit_price,stop_loss,take_profit,profit_loss,status,opened_at,closed_at,created_at")
+ .order("opened_at",{ascending:false});
+
  if(error){
   t.innerHTML='<tr><td colspan="15">Could not load trade history.</td></tr>';
   showMessage("Trade history error: "+error.message,true);
   return;
  }
+
  allTrades=data||[];
  renderTrades();
 }
@@ -690,7 +904,21 @@ function renderTrades(){
   const rr=calculateTradeRR(x);
   const actions=isAdmin?`<td><button class="action-btn edit-trade-btn" data-id="${safeText(x.id)}">EDIT</button><button class="action-btn danger-btn delete-trade-btn" data-id="${safeText(x.id)}">DELETE</button></td>`:"";
 
-  return `<tr><td>${safeText(formatDate(x.opened_at))}</td><td>${safeText(a?.account_number||"Account")}</td><td>${safeText(x.symbol)}</td><td>${safeText(x.trade_type)}</td><td>${Number(x.lot_size).toFixed(2)}</td><td>${safeText(x.entry_price)}</td><td>${x.exit_price==null?"—":safeText(x.exit_price)}</td><td>${x.stop_loss==null?"—":safeText(x.stop_loss)}</td><td>${x.take_profit==null?"—":safeText(x.take_profit)}</td><td>${rr&&!rr.invalid?safeText(rr.risk):"—"}</td><td>${rr&&!rr.invalid?safeText(rr.reward):"—"}</td><td>${rr&&!rr.invalid?"1:"+rr.ratio.toFixed(2):"—"}</td><td style="color:${Number(x.profit_loss)<0?"#ff8585":"#72e49c"}">${money(x.profit_loss)}</td><td class="status">${safeText(x.status)}</td>${actions}</tr>`;
+  return `<tr>
+  <td>${safeText(formatDate(x.opened_at))}</td>
+  <td>${safeText(a?.account_number||"Account")}</td>
+  <td>${safeText(x.symbol)}</td><td>${safeText(x.trade_type)}</td>
+  <td>${Number(x.lot_size).toFixed(2)}</td>
+  <td>${safeText(x.entry_price)}</td>
+  <td>${x.exit_price==null?"—":safeText(x.exit_price)}</td>
+  <td>${x.stop_loss==null?"—":safeText(x.stop_loss)}</td>
+  <td>${x.take_profit==null?"—":safeText(x.take_profit)}</td>
+  <td>${rr&&!rr.invalid?safeText(rr.risk):"—"}</td>
+  <td>${rr&&!rr.invalid?safeText(rr.reward):"—"}</td>
+  <td>${rr&&!rr.invalid?"1:"+rr.ratio.toFixed(2):"—"}</td>
+  <td style="color:${Number(x.profit_loss)<0?"#ff8585":"#72e49c"}">${money(x.profit_loss)}</td>
+  <td class="status">${safeText(x.status)}</td>${actions}
+  </tr>`;
  }).join("");
 
  if(isAdmin){
@@ -700,6 +928,7 @@ function renderTrades(){
 }
 document.querySelectorAll("#tradeAccountFilter,#tradeSymbolFilter,#tradeSideFilter,#tradeStatusFilter").forEach(s=>s.addEventListener("change",renderTrades));
 
+/* ADD TRADE */
 document.getElementById("tradeForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!isAdmin)return;
@@ -747,11 +976,14 @@ document.getElementById("tradeForm").addEventListener("submit",async e=>{
   showMessage("Trade insert failed: "+error.message,true);
   return;
  }
+
  e.target.reset();
  updateRRPreview();
  showMessage("Trade record added.");
  await loadTrades();
 });
+
+/* DELETE TRADE */
 async function deleteTrade(e){
  if(!isAdmin)return;
  const id=e.currentTarget.dataset.id;
@@ -762,9 +994,12 @@ async function deleteTrade(e){
   showMessage("Delete failed: "+error.message,true);
   return;
  }
+
  showMessage("Trade deleted.");
  await loadTrades();
 }
+
+/* EDIT TRADE */
 async function editTrade(e){
  if(!isAdmin)return;
  const trade=allTrades.find(x=>x.id===e.currentTarget.dataset.id);
@@ -850,11 +1085,13 @@ async function editTrade(e){
  });
 }
 
-/* REFRESH / LOGOUT */
+/* REFRESH BUTTONS */
 document.getElementById("traderSearch").addEventListener("input",renderTraders);
 document.getElementById("refreshTradersBtn").addEventListener("click",loadTraders);
 document.getElementById("refreshPayoutsBtn").addEventListener("click",loadPayouts);
+document.getElementById("refreshPurchasesBtn").addEventListener("click",loadPurchases);
 
+/* LOG OUT */
 document.getElementById("logoutBtn").addEventListener("click",async function(){
  this.textContent="LOGGING OUT...";
  this.disabled=true;
@@ -866,6 +1103,7 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
   this.textContent="LOG OUT";
   return;
  }
+
  window.location.replace("index.html#login");
 });
 
