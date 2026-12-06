@@ -136,6 +136,17 @@ footer{text-align:center;color:#777;padding:25px}
 </div>
 <button type="submit" id="assignBtn">ASSIGN ACCOUNT</button>
 </form>
+ <!-- ADMIN PURCHASE APPROVAL -->
+<div class="panel" id="purchaseApprovalPanel" style="margin-top:22px;background:#0d0d0d">
+  <h2>🛡️ PURCHASE APPROVAL</h2>
+  <p class="notice">Review submitted payments before approving or rejecting a purchase. Verify the actual payment independently.</p>
+  <button type="button" class="secondary-btn" id="refreshPendingPurchasesBtn">
+    REFRESH PENDING REQUESTS
+  </button>
+  <div id="pendingPurchasesList" style="margin-top:18px">
+    <p class="notice">Loading pending purchase requests...</p>
+  </div>
+</div>
 </section>
 
 <section class="panel hidden" id="tradersPanel">
