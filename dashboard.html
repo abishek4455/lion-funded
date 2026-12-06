@@ -775,7 +775,7 @@ async function loadPurchases(){
   return `<tr>
   <td>${safeText(formatDate(x.created_at))}</td>
   <td>${safeText(x.payment_reference||"—")}</td>
-  <td>${safeText(x["payment method"]||"—")}</td>
+  <td>${safeText(x.payment_method||"—")}</td>
   <td>${money(x.price)}</td>
   <td>${proofCell}</td>
   <td class="status">${safeText(x.status)}</td>
