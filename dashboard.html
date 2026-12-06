@@ -369,6 +369,7 @@ async function startDashboard(){
   document.getElementById("adminTradeFormPanel").classList.remove("hidden");
   document.querySelectorAll(".adminColumn,.payoutAdminColumn,.tradeAdminColumn").forEach(e=>e.classList.remove("hidden"));
   await loadTraders();
+  await loadPendingPurchases();
  }
 
  await loadAccounts();
