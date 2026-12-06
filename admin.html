@@ -58,7 +58,11 @@ async function checkAdmin(){
 
  const {data,error:adminError}=await db.rpc("is_lion_admin");
 
- if(adminError || data!==true){
+ console.log("LOGIN USER:", user);
+console.log("ADMIN RESULT:", data);
+console.log("ADMIN ERROR:", adminError);
+
+if(adminError || data!==true){
   document.getElementById("adminStatus").textContent=
   "Access denied: Admin only.";
   requests.textContent="You do not have admin permission.";
