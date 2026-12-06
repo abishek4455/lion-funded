@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LION FUNDED | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090909;color:white;font-family:Arial}
+.wrap{max-width:1000px;margin:auto}
+h1{color:#e5b52b;text-align:center}
+.sub{text-align:center;color:#aaa;margin-bottom:25px}
+.card{background:#181818;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
+button{padding:12px 18px;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin:5px}
+.approve{background:#19a35b;color:white}
+.reject{background:#c83232;color:white}
+.refresh{background:#e5b52b;color:black}
+small{color:#aaa}
+p{line-height:1.6;overflow-wrap:anywhere}
+.status{color:#e5b52b;font-weight:bold}
+#message{padding:12px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🦁 LION FUNDED</h1>
+<div class="sub">ADMIN PURCHASE CONTROL PANEL</div>
+
+<div class="card">
+<h3>Admin Security</h3>
+<div id="adminStatus">Checking admin access...</div>
+<button class="refresh" onclick="loadPurchases()">REFRESH REQUESTS</button>
+</div>
+
+<div id="message"></div>
+<h2>Pending Purchase Requests</h2>
+<div id="requests">Loading...</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://kqbrosfaktwmxtjzgcfz.supabase.co";
+const SUPABASE_KEY="sb_publishable_VW4tvM_enzqc1AqqPVK3mQ_FVkuFLHT";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const requests=document.getElementById("requests");
+const message=document.getElementById("message");
+let isAdmin=false;
+
+async function checkAdmin(){
+ const {data:{user},error}=await db.auth.getUser();
+
+ if(error || !user){
+  document.getElementById("adminStatus").innerHTML=
+  'Please <a href="index.html">login</a> first.';
+  return;
+ }
+
+ const {data,error:adminError}=await db.rpc("is_lion_admin");
+
+ if(adminError || data!==true){
+  document.getElementById("adminStatus").textContent=
+  "Access denied: Admin only.";
+  requests.textContent="You do not have admin permission.";
+  return;
+ }
+
+ isAdmin=true;
+ document.getElementById("adminStatus").textContent=
+ "Admin verified: "+user.email;
+ await loadPurchases();
+}
+
+async function loadPurchases(){
+ if(!isAdmin)return;
+
+ requests.textContent="Loading requests...";
+
+ const {data,error}=await db
+ .from("purchase_requests")
+ .select("*")
+ .eq("status","Pending")
+ .order("created_at",{ascending:false});
+
+ if(error){
+  requests.textContent="Error: "+error.message;
+  return;
+ }
+
+ if(!data || data.length===0){
+  requests.textContent="No pending purchase requests.";
+  return;
+ }
+
+ requests.innerHTML="";
+
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const fields=[
+   ["Request ID",item.id],
+   ["Trader ID",item.user_id],
+   ["Program",item.program],
+   ["Account Size","$"+Number(item.account_size).toLocaleString()],
+   ["Price","$"+Number(item.price).toFixed(2)],
+   ["Payment Method",item.payment_method||"Not provided"],
+   ["Transaction Reference",item.payment_reference||"Not provided"],
+   ["Payment Proof",item.payment_proof||"Not provided"],
+   ["Submitted",new Date(item.created_at).toLocaleString()]
+  ];
+
+  fields.forEach(([label,value])=>{
+   const p=document.createElement("p");
+   const strong=document.createElement("b");
+   strong.textContent=label+": ";
+   p.appendChild(strong);
+
+   if(label==="Payment Proof" && value!=="Not provided"){
+    const a=document.createElement("a");
+    a.href=value;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent="Open payment proof";
+    p.appendChild(a);
+   }else{
+    p.appendChild(document.createTextNode(String(value)));
+   }
+   card.appendChild(p);
+  });
+
+  const approve=document.createElement("button");
+  approve.className="approve";
+  approve.textContent="APPROVE";
+  approve.onclick=()=>review(item.id,"Approved");
+
+  const reject=document.createElement("button");
+  reject.className="reject";
+  reject.textContent="REJECT";
+  reject.onclick=()=>review(item.id,"Rejected");
+
+  card.appendChild(approve);
+  card.appendChild(reject);
+  requests.appendChild(card);
+ });
+}
+
+async function review(id,decision){
+ if(!isAdmin)return;
+
+ const note=prompt("Enter admin note (optional):")||null;
+
+ if(!confirm("Confirm "+decision+" this purchase request?"))return;
+
+ message.textContent="Processing...";
+
+ const {data,error}=await db.rpc("admin_review_purchase",{
+  p_purchase_id:id,
+  p_decision:decision,
+  p_admin_note:note
+ });
+
+ if(error){
+  message.textContent="Error: "+error.message;
+  return;
+ }
+
+ message.textContent=decision+" successfully.";
+ await loadPurchases();
+}
+
+checkAdmin();
+</script>
+</body>
+</html>
