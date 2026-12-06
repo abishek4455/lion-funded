@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LION FUNDED | Admin</title>
- <meta name="description" content="LION FUNDED administrative portal for secure management of simulated trading accounts, purchase requests and payout reviews.">
+<meta name="description" content="LION FUNDED administrative portal for secure management of simulated trading accounts, purchase requests and payout reviews.">
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -26,6 +26,7 @@ button{
  padding:12px 18px;border:0;border-radius:7px;
  font-weight:bold;cursor:pointer;margin:5px
 }
+button:disabled{opacity:.5;cursor:not-allowed}
 .approve{background:#19a35b;color:white}
 .reject{background:#c83232;color:white}
 .refresh{background:#e5b52b;color:black}
@@ -34,10 +35,18 @@ p{line-height:1.6;overflow-wrap:anywhere}
  padding:12px;margin:12px 0;border-radius:8px;
  overflow-wrap:anywhere
 }
-#adminStatus{
- line-height:1.8;overflow-wrap:anywhere
-}
+#adminStatus{line-height:1.8;overflow-wrap:anywhere}
 a{color:#e5b52b}
+.note-label{
+ display:block;margin:14px 0 7px;color:#e5b52b;
+ font-weight:bold
+}
+.note-input{
+ width:100%;min-height:75px;padding:12px;
+ background:#101010;color:white;border:1px solid #555;
+ border-radius:7px;font:14px Arial;resize:vertical
+}
+.request-title{color:#e5b52b}
 </style>
 </head>
 
@@ -50,8 +59,8 @@ a{color:#e5b52b}
 <div class="card">
 <h3>Admin Security</h3>
 <div id="adminStatus">Checking admin access...</div>
-<button class="refresh" onclick="checkAdmin()">CHECK ADMIN</button>
-<button class="refresh" onclick="loadPurchases()">REFRESH REQUESTS</button>
+<button class="refresh" id="checkBtn">CHECK ADMIN</button>
+<button class="refresh" id="refreshBtn">REFRESH REQUESTS</button>
 </div>
 
 <div id="message"></div>
@@ -75,6 +84,18 @@ const message=document.getElementById("message");
 const adminStatus=document.getElementById("adminStatus");
 
 let isAdmin=false;
+let isLoading=false;
+
+function safeText(value){
+ const div=document.createElement("div");
+ div.textContent=String(value??"");
+ return div.innerHTML;
+}
+
+function showMessage(text,isError=false){
+ message.textContent=text;
+ message.style.color=isError?"#ff7777":"#19d878";
+}
 
 async function checkAdmin(){
 
@@ -93,44 +114,47 @@ async function checkAdmin(){
  const user=data.user;
 
  if(!user){
-  adminStatus.innerHTML='Please <a href="index.html">LOGIN</a> first.';
+  adminStatus.textContent="Please login first.";
+  const link=document.createElement("a");
+  link.href="index.html";
+  link.textContent="LOGIN";
+  adminStatus.appendChild(link);
   requests.textContent="You must login first.";
   return;
  }
 
- adminStatus.innerHTML=
+ adminStatus.textContent=
  "Logged in: "+user.email+
- "<br>User ID: "+user.id+
- "<br>Checking admin permission...";
+ " | User ID: "+user.id+
+ " | Checking admin permission...";
 
  const {data:adminResult,error:adminError}=await db.rpc(
   "is_lion_admin"
  );
 
- console.log("LOGIN USER:",user);
- console.log("ADMIN RESULT:",adminResult);
- console.log("ADMIN ERROR:",adminError);
-
- adminStatus.innerHTML=
- "Logged in: "+user.email+
- "<br>User ID: "+user.id+
- "<br>Admin RPC Result: "+String(adminResult)+
- "<br>Admin RPC Error: "+(adminError?.message||"None");
-
  if(adminError){
-  requests.textContent="Admin RPC Error: "+adminError.message;
+  adminStatus.textContent="Admin RPC Error: "+adminError.message;
+  requests.textContent="Admin verification failed.";
   return;
  }
 
  if(adminResult!==true){
-  requests.textContent="Admin verification failed. Permission not granted.";
+  adminStatus.textContent="Admin permission denied.";
+  requests.textContent="You do not have admin permission.";
   return;
  }
 
  isAdmin=true;
 
- adminStatus.innerHTML+=
- "<br><strong style='color:#19d878'>ADMIN VERIFIED ✓</strong>";
+ adminStatus.innerHTML="";
+ const info=document.createElement("p");
+ info.textContent="Logged in: "+user.email;
+ adminStatus.appendChild(info);
+
+ const verified=document.createElement("strong");
+ verified.textContent="ADMIN VERIFIED ✓";
+ verified.style.color="#19d878";
+ adminStatus.appendChild(verified);
 
  await loadPurchases();
 }
@@ -142,120 +166,180 @@ async function loadPurchases(){
   return;
  }
 
+ if(isLoading)return;
+ isLoading=true;
+
  requests.textContent="Loading purchase requests...";
 
- const {data,error}=await db
-  .from("purchase_requests")
-  .select("*")
-  .eq("status","Pending")
-  .order("created_at",{ascending:false});
+ try{
 
- if(error){
-  requests.textContent="DATABASE ERROR: "+error.message;
-  return;
- }
+  const {data,error}=await db
+   .from("purchase_requests")
+   .select("*")
+   .eq("status","Pending")
+   .order("created_at",{ascending:false});
 
- if(!data || data.length===0){
-  requests.textContent="No pending purchase requests.";
-  return;
- }
-
- requests.innerHTML="";
-
- data.forEach(item=>{
-
-  const card=document.createElement("div");
-  card.className="card";
-
-  const fields=[
-   ["Request ID",item.id],
-   ["Trader ID",item.user_id],
-   ["Program",item.program],
-   ["Account Size","$"+Number(item.account_size).toLocaleString()],
-   ["Price","$"+Number(item.price).toFixed(2)],
-   ["Payment Method",item.payment_method||"Not provided"],
-   ["Transaction Reference",item.payment_reference||"Not provided"],
-   ["Submitted",new Date(item.created_at).toLocaleString()]
-  ];
-
-  fields.forEach(([label,value])=>{
-
-   const p=document.createElement("p");
-   const strong=document.createElement("b");
-
-   strong.textContent=label+": ";
-   p.appendChild(strong);
-
-   p.appendChild(document.createTextNode(String(value)));
-   card.appendChild(p);
-  });
-
-  if(item.payment_proof){
-
-   const p=document.createElement("p");
-   const a=document.createElement("a");
-
-   a.href=item.payment_proof;
-   a.target="_blank";
-   a.rel="noopener noreferrer";
-   a.textContent="Open payment proof";
-
-   p.appendChild(a);
-   card.appendChild(p);
+  if(error){
+   requests.textContent="DATABASE ERROR: "+error.message;
+   return;
   }
 
-  const approve=document.createElement("button");
-  approve.className="approve";
-  approve.textContent="APPROVE";
+  if(!data||data.length===0){
+   requests.textContent="No pending purchase requests.";
+   return;
+  }
 
-  approve.onclick=()=>review(item.id,"Approved");
+  requests.innerHTML="";
 
-  const reject=document.createElement("button");
-  reject.className="reject";
-  reject.textContent="REJECT";
+  data.forEach(item=>{
 
-  reject.onclick=()=>review(item.id,"Rejected");
+   const card=document.createElement("div");
+   card.className="card";
 
-  card.appendChild(approve);
-  card.appendChild(reject);
+   const title=document.createElement("h3");
+   title.className="request-title";
+   title.textContent="Purchase Request";
+   card.appendChild(title);
 
-  requests.appendChild(card);
- });
+   const fields=[
+    ["Request ID",item.id],
+    ["Trader ID",item.user_id],
+    ["Program",item.program],
+    ["Account Size","$"+Number(item.account_size).toLocaleString()],
+    ["Price","$"+Number(item.price).toFixed(2)],
+    ["Payment Method",item.payment_method||"Not provided"],
+    ["Transaction Reference",item.payment_reference||"Not provided"],
+    ["Submitted",new Date(item.created_at).toLocaleString()]
+   ];
+
+   fields.forEach(([label,value])=>{
+    const p=document.createElement("p");
+    const strong=document.createElement("b");
+    strong.textContent=label+": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(String(value)));
+    card.appendChild(p);
+   });
+
+   if(item.payment_proof){
+
+    const proof=String(item.payment_proof).trim();
+
+    try{
+     const parsed=new URL(proof);
+
+     if(parsed.protocol==="https:"||parsed.protocol==="http:"){
+      const p=document.createElement("p");
+      const a=document.createElement("a");
+      a.href=parsed.href;
+      a.target="_blank";
+      a.rel="noopener noreferrer";
+      a.textContent="OPEN PAYMENT PROOF";
+      p.appendChild(a);
+      card.appendChild(p);
+     }
+    }catch(e){}
+   }
+
+   const noteLabel=document.createElement("label");
+   noteLabel.className="note-label";
+   noteLabel.textContent="ADMIN NOTE / REVIEW REASON";
+   card.appendChild(noteLabel);
+
+   const noteInput=document.createElement("textarea");
+   noteInput.className="note-input";
+   noteInput.placeholder="Write payment verification details or rejection reason...";
+   noteInput.maxLength=1000;
+   card.appendChild(noteInput);
+
+   const approve=document.createElement("button");
+   approve.className="approve";
+   approve.textContent="APPROVE";
+
+   const reject=document.createElement("button");
+   reject.className="reject";
+   reject.textContent="REJECT";
+
+   approve.onclick=()=>review(
+    item.id,"Approved",noteInput.value
+   );
+
+   reject.onclick=()=>review(
+    item.id,"Rejected",noteInput.value
+   );
+
+   card.appendChild(approve);
+   card.appendChild(reject);
+
+   requests.appendChild(card);
+  });
+
+ }finally{
+  isLoading=false;
+ }
 }
 
-async function review(id,decision){
+async function review(id,decision,note){
 
  if(!isAdmin)return;
 
- const note=prompt("Enter admin note (optional):");
+ const cleanNote=String(note||"").trim();
 
- if(!confirm("Confirm "+decision+" this purchase request?")){
+ if(decision==="Rejected"&&!cleanNote){
+  showMessage("Please enter a rejection reason before rejecting.",true);
   return;
  }
 
- message.textContent="Processing...";
+ const confirmation=
+ "Confirm "+decision+" this purchase request?"+
+ (cleanNote?"\n\nAdmin Note: "+cleanNote:"");
 
- const {data,error}=await db.rpc(
-  "admin_review_purchase",
-  {
-   p_purchase_id:id,
-   p_decision:decision,
-   p_admin_note:note||null
+ if(!confirm(confirmation))return;
+
+ showMessage("Processing purchase review...");
+
+ const buttons=requests.querySelectorAll("button");
+ buttons.forEach(button=>button.disabled=true);
+
+ try{
+
+  const {data,error}=await db.rpc(
+   "admin_review_purchase",
+   {
+    p_purchase_id:id,
+    p_decision:decision,
+    p_admin_note:cleanNote||null
+   }
+  );
+
+  if(error){
+   showMessage("ERROR: "+error.message,true);
+   return;
   }
- );
 
- if(error){
-  message.textContent="ERROR: "+error.message;
-  return;
+  showMessage(
+   decision+" successfully. Database response: "+
+   JSON.stringify(data)
+  );
+
+  await loadPurchases();
+
+ }catch(error){
+  showMessage("ERROR: "+error.message,true);
+ }finally{
+  buttons.forEach(button=>button.disabled=false);
  }
-
- message.textContent=decision+" successfully.";
-
- await loadPurchases();
 }
 
-checkAdmin();
+document.getElementById("checkBtn").addEventListener(
+ "click",checkAdmin
+);
 
+document.getElementById("refreshBtn").addEventListener(
+ "click",loadPurchases
+);
+
+checkAdmin();
 </script>
 </body>
 </html>
