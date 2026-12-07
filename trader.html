@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LION FUNDED | Web Trader</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d16;color:#e8edf5;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:16px 20px;background:#101827;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #263348
+}
+.logo{font-size:21px;font-weight:bold;color:#e7b94c}
+.status{font-size:12px;color:#f0bd4c}
+main{padding:16px;max-width:1400px;margin:auto}
+.top{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:10px;margin-bottom:15px
+}
+.card,.panel{
+ background:#111b2a;border:1px solid #263348;
+ border-radius:10px;padding:15px
+}
+.card small{color:#91a0b5}
+.card h2{margin:8px 0 0;font-size:20px}
+.workspace{
+ display:grid;grid-template-columns:1fr 290px;
+ gap:15px
+}
+.chart{
+ height:430px;background:#0b1421;
+ border:1px solid #263348;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;color:#93a2b8
+}
+.panel h3{margin-top:0}
+label{display:block;color:#aab8ca;font-size:13px;margin:14px 0 6px}
+input,select{
+ width:100%;padding:12px;border-radius:6px;
+ background:#0a1320;color:white;
+ border:1px solid #34445b;font-size:15px
+}
+.actions{display:flex;gap:8px;margin-top:18px}
+button{
+ border:0;border-radius:6px;padding:13px;
+ color:white;font-weight:bold;cursor:pointer;flex:1
+}
+.buy{background:#078d63}
+.sell{background:#d44848}
+.positions{margin-top:15px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #263348;font-size:13px}
+th{color:#93a2b8}
+.note{font-size:12px;color:#8999ae;line-height:1.6}
+@media(max-width:750px){
+ .workspace{grid-template-columns:1fr}
+ .top{grid-template-columns:repeat(2,1fr)}
+ .chart{height:300px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🦁 LION FUNDED</div>
+ <div class="status">● SIMULATED TRADING</div>
+</header>
+
+<main>
+
+<div class="top">
+ <div class="card"><small>Balance</small><h2 id="balance">$5,000.00</h2></div>
+ <div class="card"><small>Equity</small><h2 id="equity">$5,000.00</h2></div>
+ <div class="card"><small>Floating P/L</small><h2 id="floating">$0.00</h2></div>
+ <div class="card"><small>Platform</small><h2>LION WEB</h2></div>
+</div>
+
+<div class="workspace">
+
+<div>
+ <div class="panel">
+  <h3>Market Chart</h3>
+  <select id="symbol">
+   <option>XAUUSD</option>
+   <option>XAGUSD</option>
+   <option>US30</option>
+   <option>USTEC</option>
+  </select>
+  <div class="chart">
+   <div>
+    <h2>LIVE CHART</h2>
+    <p>Market data connection pending</p>
+    <p class="note">Real-time chart will be connected in the next development phase.</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel positions">
+  <h3>Open Positions</h3>
+  <table>
+   <thead>
+    <tr>
+     <th>Symbol</th><th>Direction</th>
+     <th>Lot</th><th>SL</th><th>TP</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody id="positions">
+    <tr><td colspan="6">No open positions</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
+
+<div class="panel">
+ <h3>New Order</h3>
+
+ <label>Symbol</label>
+ <select id="orderSymbol">
+  <option>XAUUSD</option>
+  <option>XAGUSD</option>
+  <option>US30</option>
+  <option>USTEC</option>
+ </select>
+
+ <label>Lot Size</label>
+ <input id="lot" type="number" value="0.01" min="0.01" step="0.01">
+
+ <label>Stop Loss</label>
+ <input id="sl" type="number" placeholder="Stop Loss price">
+
+ <label>Take Profit</label>
+ <input id="tp" type="number" placeholder="Take Profit price">
+
+ <div class="actions">
+  <button class="buy" disabled>BUY</button>
+  <button class="sell" disabled>SELL</button>
+ </div>
+
+ <p class="note">
+  Trading execution is not connected yet.
+  Orders remain disabled until live market data,
+  account authentication and server-side risk checks
+  are integrated.
+ </p>
+</div>
+
+</div>
+</main>
+</body>
+</html>
